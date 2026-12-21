@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.github.damontecres.wholphin.R
+import com.github.damontecres.wholphin.nitroplay.NitroPlayItemSocialRow
 import com.github.damontecres.wholphin.data.ExtrasItem
 import com.github.damontecres.wholphin.data.model.BaseItem
 import com.github.damontecres.wholphin.data.model.DiscoverItem
@@ -367,6 +368,10 @@ fun MovieDetailsContent(
                                 .fillMaxWidth()
                                 .padding(bottom = 16.dp)
                                 .focusRequester(focusRequesters[HEADER_ROW]),
+                    )
+                    NitroPlayItemSocialRow(
+                        item = movie,
+                        modifier = Modifier.padding(start = HeaderUtils.startPadding, bottom = 8.dp),
                     )
                 }
             }

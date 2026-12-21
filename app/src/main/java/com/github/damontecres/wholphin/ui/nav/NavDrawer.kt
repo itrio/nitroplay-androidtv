@@ -68,6 +68,7 @@ import androidx.tv.material3.NavigationDrawerScope
 import androidx.tv.material3.ProvideTextStyle
 import androidx.tv.material3.Text
 import com.github.damontecres.wholphin.NitroPlayConfig
+import com.github.damontecres.wholphin.nitroplay.NitroPlayPostPlaybackHost
 import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.model.JellyfinServer
 import com.github.damontecres.wholphin.data.model.JellyfinUser
@@ -561,6 +562,7 @@ fun NavDrawer(
             if (preferences.appPreferences.interfacePreferences.showClock) {
                 TimeDisplay()
             }
+            NitroPlayPostPlaybackHost(destination = destination)
         }
     }
 }
