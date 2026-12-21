@@ -462,7 +462,7 @@
     <string name="display_preset_series_thumb">Serien-Vorschaubilder</string>
     <string name="display_preset_episode_thumbnails">Episoden-Vorschaubilder</string>
     <string name="seerr_login">Am Seerr-Server einloggen</string>
-    <string name="seerr_jellyfin_user">Jellyfin-Nutzer</string>
+    <string name="seerr_jellyfin_user">NitroPlay-Nutzer</string>
     <string name="show_media_management">Medienmanagement-Optionen anzeigen</string>
     <string name="decrease_all_cards_size">Größe für alle Karten reduzieren</string>
     <string name="settings_saved">Einstellungen gespeichert</string>
@@ -511,8 +511,8 @@
     <string name="animate">Animieren</string>
     <string name="content_scale_fill_width">Breite ausfüllen</string>
     <string name="content_scale_fill_height">Höhe ausfüllen</string>
-    <string name="display_preset_default">Wholphin Standard</string>
-    <string name="display_preset_compact">Wholphin Kompakt</string>
+    <string name="display_preset_default">NitroPlay Standard</string>
+    <string name="display_preset_compact">NitroPlay Kompakt</string>
     <string name="volume_lowest">Niedrigste</string>
     <string name="volume_low">Niedrig</string>
     <string name="volume_medium">Mittel</string>
@@ -580,7 +580,7 @@
     <string name="continue_string">Fortfahren</string>
     <string name="separate_types">Verschiedene Arten</string>
     <string name="prefer_logos">Bevorzugt Logo statt Titel anzeigen</string>
-    <string name="updated_toast">Wholphin aktualisiert auf %s</string>
+    <string name="updated_toast">NitroPlay aktualisiert auf %s</string>
     <string name="remove_continue_watching">Von \"Weiterschauen\" entfernen</string>
     <string name="remove_next_up">Serie aus \"Als Nächstes anschauen\" entfernen</string>
     <string name="view_more">Mehr anzeigen</string>

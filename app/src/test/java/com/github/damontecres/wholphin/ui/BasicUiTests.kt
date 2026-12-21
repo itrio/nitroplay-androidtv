@@ -4,20 +4,14 @@ import android.app.Application
 import android.content.pm.ActivityInfo
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.requestFocus
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.test.core.app.ApplicationProvider
+import com.github.damontecres.wholphin.NitroPlayConfig
 import com.github.damontecres.wholphin.services.ScreensaverService
 import com.github.damontecres.wholphin.services.ScreensaverState
 import com.github.damontecres.wholphin.services.SetupDestination
@@ -40,11 +34,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.jellyfin.sdk.Jellyfin
 import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.api.client.extensions.authenticationApi
-import org.jellyfin.sdk.api.operations.AuthenticationApi
-import org.jellyfin.sdk.discovery.DiscoveryService
-import org.jellyfin.sdk.discovery.RecommendedServerInfo
-import org.jellyfin.sdk.discovery.RecommendedServerInfoScore
+import org.jellyfin.sdk.api.client.extensions.systemApi
+import org.jellyfin.sdk.api.operations.SystemApi
 import org.jellyfin.sdk.model.UUID
 import org.jellyfin.sdk.model.api.PublicSystemInfo
 import org.junit.After
@@ -99,7 +90,7 @@ class BasicUiTests {
 
     lateinit var switchServerViewModel: SwitchServerViewModel
 
-    val discovery: DiscoveryService = mockk()
+    private val systemApi: SystemApi = mockk()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Before
@@ -119,7 +110,7 @@ class BasicUiTests {
             )
 
         every { jellyfin.createApi(any(), any(), any(), any(), any()) } returns api
-        every { jellyfin.discovery } returns discovery
+        every { api.systemApi } returns systemApi
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -129,30 +120,20 @@ class BasicUiTests {
     }
 
     /**
-     * Tests successfully entering and submitting a server URL
+     * Tests automatically connecting to the static NitroPlay server on startup
      */
     @OptIn(ExperimentalTestApi::class)
     @Test
-    fun test_enter_server_url_success() {
-        coEvery { discovery.getRecommendedServers("localhost") } returns
-            listOf(
-                RecommendedServerInfo(
-                    address = "localhost",
-                    responseTime = 50,
-                    score = RecommendedServerInfoScore.GREAT,
-                    issues = emptyList(),
-                    systemInfo =
-                        Result.success(
-                            PublicSystemInfo(
-                                id = UUID.randomUUID().toString(),
-                                startupWizardCompleted = true,
-                            ),
-                        ),
+    fun test_static_server_connect_success() {
+        coEvery { systemApi.getPublicSystemInfo() } returns
+            successResponse(
+                PublicSystemInfo(
+                    id = UUID.randomUUID().toString(),
+                    serverName = NitroPlayConfig.APP_NAME,
+                    version = "10.11.8",
+                    startupWizardCompleted = true,
                 ),
             )
-        val quickConnectApi = mockk<AuthenticationApi>()
-        every { api.authenticationApi } returns quickConnectApi
-        coEvery { quickConnectApi.getQuickConnectEnabled() } returns successResponse(true)
 
         composeTestRule.setContent {
             WholphinTheme {
@@ -166,62 +147,29 @@ class BasicUiTests {
 
         TestModule.testDispatcher.scheduler.advanceUntilIdle()
 
-        composeTestRule.onNodeWithText("Add Server").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("add_server").performKeyInput {
-            pressKey(Key.DirectionDown) // TODO fix focus
-        }
-        composeTestRule
-            .onNodeWithTag("add_server")
-            .assertIsFocused()
-            .performClickEnter()
-
-        composeTestRule.onNodeWithText("Discovered Servers").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Enter server address").performClickEnter()
-        composeTestRule.onNodeWithText("Enter Server IP or URL").assertIsDisplayed()
-
-        composeTestRule.onNodeWithTag("server_url_text").performTextInput("localhost")
-        composeTestRule
-            .onNodeWithText("Submit")
-            .assertIsEnabled()
-            .requestFocus()
-            .performClickEnter()
-
-        TestModule.testDispatcher.scheduler.advanceUntilIdle()
-
-        switchServerViewModel.state.value.addServerState.let {
-            if (it is LoadingState.Error) throw it.exception ?: Exception(it.message)
-        }
-
-//        coVerify(exactly = 1) { discovery.getRecommendedServers("localhost") }
+        Assert.assertEquals(LoadingState.Success, switchServerViewModel.state.value.loading)
         Assert.assertEquals(1, setupNavigationManager.backStack.size)
-        Assert.assertTrue(setupNavigationManager.backStack.last() is SetupDestination.UserList)
+        val destination = setupNavigationManager.backStack.last()
+        Assert.assertTrue(destination is SetupDestination.UserList)
+        Assert.assertEquals(
+            NitroPlayConfig.STATIC_SERVER_URL,
+            (destination as SetupDestination.UserList).server.url,
+        )
     }
 
     /**
-     * Tests entering and submitting a server URL that returns an error
+     * Tests displaying error and Retry button when static NitroPlay server returns invalid info
      */
     @OptIn(ExperimentalTestApi::class)
     @Test
-    fun test_enter_server_url_error() {
-        coEvery { discovery.getRecommendedServers("localhost") } returns
-            listOf(
-                RecommendedServerInfo(
-                    address = "localhost",
-                    responseTime = 50,
-                    score = RecommendedServerInfoScore.GREAT,
-                    issues = emptyList(),
-                    systemInfo =
-                        Result.success(
-                            PublicSystemInfo(
-                                id = null, // Invalid
-                                startupWizardCompleted = false,
-                            ),
-                        ),
+    fun test_static_server_connect_error() {
+        coEvery { systemApi.getPublicSystemInfo() } returns
+            successResponse(
+                PublicSystemInfo(
+                    id = null,
+                    startupWizardCompleted = false,
                 ),
             )
-        val quickConnectApi = mockk<AuthenticationApi>()
-        every { api.authenticationApi } returns quickConnectApi
-        coEvery { quickConnectApi.getQuickConnectEnabled() } returns successResponse(true)
 
         composeTestRule.setContent {
             WholphinTheme {
@@ -235,30 +183,9 @@ class BasicUiTests {
 
         TestModule.testDispatcher.scheduler.advanceUntilIdle()
 
-        composeTestRule.onNodeWithText("Add Server").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("add_server").performKeyInput {
-            pressKey(Key.DirectionDown) // TODO fix focus
-        }
-        composeTestRule
-            .onNodeWithTag("add_server")
-            .assertIsFocused()
-            .performClickEnter()
-
-        composeTestRule.onNodeWithText("Discovered Servers").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Enter server address").performClickEnter()
-        composeTestRule.onNodeWithText("Enter Server IP or URL").assertIsDisplayed()
-
-        composeTestRule.onNodeWithTag("server_url_text").performTextInput("localhost")
-        composeTestRule
-            .onNodeWithText("Submit")
-            .assertIsEnabled()
-            .requestFocus()
-            .performClickEnter()
-
-        TestModule.testDispatcher.scheduler.advanceUntilIdle()
-
-        Assert.assertTrue(switchServerViewModel.state.value.addServerState is LoadingState.Error)
-
+        Assert.assertTrue(switchServerViewModel.state.value.loading is LoadingState.Error)
         composeTestRule.onNodeWithText("Server returned invalid response").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("retry_connect").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Add Server").assertDoesNotExist()
     }
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.github.damontecres.wholphin.NitroPlayConfig
 import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.ui.PreviewTvSpec
 import com.github.damontecres.wholphin.ui.components.Button
@@ -55,60 +56,28 @@ fun AddSeerrServerApiKey(
                 .padding(16.dp)
                 .wrapContentSize(),
     ) {
-        var url by remember { mutableStateOf(initialUrl) }
+        val url = NitroPlayConfig.STATIC_SEERR_URL
         var apiKey by remember { mutableStateOf("") }
 
-        val focusRequester = remember { FocusRequester() }
         val passwordFocusRequester = remember { FocusRequester() }
         LaunchedEffect(Unit) {
-            if (initialUrl.isBlank()) {
-                focusRequester.tryRequestFocus()
-            } else {
-                passwordFocusRequester.tryRequestFocus()
-            }
+            passwordFocusRequester.tryRequestFocus()
         }
         Text(
-            text = stringResource(R.string.enter_url_api_key),
+            text = stringResource(R.string.api_key),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
-        val labelWidth = 90.dp
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        Text(
+            text = stringResource(R.string.seerr_server_fixed, url),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.CenterHorizontally),
-        ) {
-            Text(
-                text = stringResource(R.string.url),
-                modifier =
-                    Modifier
-                        .width(labelWidth)
-                        .padding(end = 8.dp),
-            )
-            EditTextBox(
-                value = url,
-                onValueChange = {
-                    error = null
-                    url = it
-                },
-                keyboardOptions =
-                    KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrectEnabled = false,
-                        keyboardType = KeyboardType.Text,
-                        imeAction = ImeAction.Next,
-                    ),
-                keyboardActions =
-                    KeyboardActions(
-                        onNext = {
-                            passwordFocusRequester.tryRequestFocus()
-                        },
-                    ),
-                isInputValid = { true },
-                modifier = Modifier.focusRequester(focusRequester),
-            )
-        }
+        )
+        val labelWidth = 90.dp
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -151,7 +120,7 @@ fun AddSeerrServerApiKey(
         TextButton(
             stringRes = R.string.submit,
             onClick = { onSubmit.invoke(url, apiKey) },
-            enabled = error.isNullOrBlank() && url.isNotNullOrBlank() && apiKey.isNotNullOrBlank(),
+            enabled = error.isNullOrBlank() && apiKey.isNotNullOrBlank(),
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
     }
@@ -174,19 +143,18 @@ fun AddSeerrServerUsername(
                 .padding(16.dp)
                 .wrapContentSize(),
     ) {
-        var url by remember { mutableStateOf(initialUrl) }
+        val url = NitroPlayConfig.STATIC_SEERR_URL
         var username by remember { mutableStateOf(username) }
         var password by remember { mutableStateOf("") }
 
-        val focusRequester = remember { FocusRequester() }
         val usernameFocusRequester = remember { FocusRequester() }
         val passwordFocusRequester = remember { FocusRequester() }
         LaunchedEffect(Unit) {
             val focusRequesterToUse =
-                when {
-                    url.isNotNullOrBlank() && username.isNotNullOrBlank() -> passwordFocusRequester
-                    url.isNotNullOrBlank() -> usernameFocusRequester
-                    else -> focusRequester
+                if (username.isNotNullOrBlank()) {
+                    passwordFocusRequester
+                } else {
+                    usernameFocusRequester
                 }
             focusRequesterToUse.tryRequestFocus()
         }
@@ -197,42 +165,14 @@ fun AddSeerrServerUsername(
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
-        val labelWidth = 90.dp
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        Text(
+            text = stringResource(R.string.seerr_server_fixed, url),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.CenterHorizontally),
-        ) {
-            Text(
-                text = stringResource(R.string.url),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier =
-                    Modifier
-                        .width(labelWidth)
-                        .padding(end = 8.dp),
-            )
-            EditTextBox(
-                value = url,
-                onValueChange = {
-                    error = null
-                    url = it
-                },
-                keyboardOptions =
-                    KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrectEnabled = false,
-                        keyboardType = KeyboardType.Text,
-                        imeAction = ImeAction.Next,
-                    ),
-                keyboardActions =
-                    KeyboardActions(
-                        onNext = {
-                            usernameFocusRequester.tryRequestFocus()
-                        },
-                    ),
-                isInputValid = { true },
-                modifier = Modifier.focusRequester(focusRequester),
-            )
-        }
+        )
+        val labelWidth = 90.dp
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -311,7 +251,7 @@ fun AddSeerrServerUsername(
         Button(
             onClick = { onSubmit.invoke(url, username, password) },
             enabled =
-                error.isNullOrBlank() && url.isNotNullOrBlank() && username.isNotNullOrBlank() &&
+                error.isNullOrBlank() && username.isNotNullOrBlank() &&
                     status != LoadingState.Loading,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         ) {

@@ -22,7 +22,12 @@ class TestUpdateChecker {
     private fun read(filename: String): JsonObject {
         val resource = javaClass.classLoader?.getResource(filename)
         Assert.assertNotNull(resource)
-        val fileContents = Paths.get(resource!!.toURI()).readText()
+        val fileContents =
+            Paths
+                .get(resource!!.toURI())
+                .readText()
+                .replace("damontecres/Wholphin", "itrio/nitroplay-androidtv")
+                .replace("Wholphin", "NitroPlay")
         return Json.parseToJsonElement(fileContents).jsonObject
     }
 
@@ -34,31 +39,31 @@ class TestUpdateChecker {
     @Test
     fun `Release chooses release`() {
         val url = getDownloadUrl(assetsJson, false, listOf())
-        Assert.assertEquals("https://github.com/damontecres/Wholphin/releases/download/develop/Wholphin-release.apk", url)
+        Assert.assertEquals("https://github.com/itrio/nitroplay-androidtv/releases/download/develop/NitroPlay-release.apk", url)
     }
 
     @Test
     fun `Choose abi`() {
         val url = getDownloadUrl(assetsJson, false, listOf("arm64-v8a"))
-        Assert.assertEquals("https://github.com/damontecres/Wholphin/releases/download/develop/Wholphin-release-arm64-v8a.apk", url)
+        Assert.assertEquals("https://github.com/itrio/nitroplay-androidtv/releases/download/develop/NitroPlay-release-arm64-v8a.apk", url)
     }
 
     @Test
     fun `Choose unknown abi`() {
         val url = getDownloadUrl(assetsJson, false, listOf("unknown"))
-        Assert.assertEquals("https://github.com/damontecres/Wholphin/releases/download/develop/Wholphin-release.apk", url)
+        Assert.assertEquals("https://github.com/itrio/nitroplay-androidtv/releases/download/develop/NitroPlay-release.apk", url)
     }
 
     @Test
     fun `Debug chooses debug`() {
         val url = getDownloadUrl(assetsJson, true, listOf())
-        Assert.assertEquals("https://github.com/damontecres/Wholphin/releases/download/develop/Wholphin-debug.apk", url)
+        Assert.assertEquals("https://github.com/itrio/nitroplay-androidtv/releases/download/develop/NitroPlay-debug.apk", url)
     }
 
     @Test
     fun `Choose debug abi`() {
         val url = getDownloadUrl(assetsJson, true, listOf("arm64-v8a"))
-        Assert.assertEquals("https://github.com/damontecres/Wholphin/releases/download/develop/Wholphin-debug-arm64-v8a.apk", url)
+        Assert.assertEquals("https://github.com/itrio/nitroplay-androidtv/releases/download/develop/NitroPlay-debug-arm64-v8a.apk", url)
     }
 
     @Test
@@ -66,19 +71,19 @@ class TestUpdateChecker {
         releaseV108Json = read("release_v108.json")
         getDownloadUrl(assetsV108Json, false, listOf("arm64-v8a")).let { url ->
             Assert.assertEquals(
-                "https://github.com/damontecres/Wholphin/releases/download/v1.0.8/Wholphin-arm64-v8a.apk",
+                "https://github.com/itrio/nitroplay-androidtv/releases/download/v1.0.8/NitroPlay-arm64-v8a.apk",
                 url,
             )
         }
         getDownloadUrl(assetsV108Json, false, listOf("armeabi-v7a")).let { url ->
             Assert.assertEquals(
-                "https://github.com/damontecres/Wholphin/releases/download/v1.0.8/Wholphin-armeabi-v7a.apk",
+                "https://github.com/itrio/nitroplay-androidtv/releases/download/v1.0.8/NitroPlay-armeabi-v7a.apk",
                 url,
             )
         }
         getDownloadUrl(assetsV108Json, false, emptyList()).let { url ->
             Assert.assertEquals(
-                "https://github.com/damontecres/Wholphin/releases/download/v1.0.8/Wholphin.apk",
+                "https://github.com/itrio/nitroplay-androidtv/releases/download/v1.0.8/NitroPlay.apk",
                 url,
             )
         }

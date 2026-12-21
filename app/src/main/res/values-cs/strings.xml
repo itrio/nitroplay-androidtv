@@ -489,8 +489,8 @@
     <string name="content_scale_fill">Vyplnit</string>
     <string name="content_scale_fill_width">Vyplnit šířku</string>
     <string name="content_scale_fill_height">Vyplnit výšku</string>
-    <string name="display_preset_default">Výchozí předvolba Wholphin</string>
-    <string name="display_preset_compact">Wholphin kompaktní</string>
+    <string name="display_preset_default">Výchozí předvolba NitroPlay</string>
+    <string name="display_preset_compact">NitroPlay kompaktní</string>
     <string name="display_preset_series_thumb">Obrázky náhledů seriálů</string>
     <string name="display_preset_episode_thumbnails">Obrázky náhledů epizod</string>
     <string name="volume_lowest">Nejnižší</string>
@@ -533,7 +533,7 @@
     <string name="enter_url_api_key">Zadejte adresu a klíč API</string>
     <string name="api_key">Klíč API</string>
     <string name="seerr_login">Přihlásit se k serveru Seerr</string>
-    <string name="seerr_jellyfin_user">Uživatel Jellyfin</string>
+    <string name="seerr_jellyfin_user">Uživatel NitroPlay</string>
     <string name="seerr_local_user">Lokální uživatel</string>
     <string name="search_and_download_subtitles">Hledat a stáhnout titulky</string>
     <string name="no_subtitles_found">Nenalezeny žádné vzdálené titulky</string>

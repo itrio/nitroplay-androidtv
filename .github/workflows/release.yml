@@ -10,7 +10,7 @@ defaults:
     shell: bash
 
 env:
-  APK_SHORT_NAME: Wholphin.apk
+  APK_SHORT_NAME: NitroPlay.apk
   GRADLE_OPTS: "-Dorg.gradle.jvmargs='-Xmx12g -XX:MaxMetaspaceSize=1024m'"
   TAG_NAME: ${{ github.ref_name }}
 

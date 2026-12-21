@@ -67,6 +67,7 @@ import androidx.tv.material3.NavigationDrawerItemDefaults
 import androidx.tv.material3.NavigationDrawerScope
 import androidx.tv.material3.ProvideTextStyle
 import androidx.tv.material3.Text
+import com.github.damontecres.wholphin.NitroPlayConfig
 import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.model.JellyfinServer
 import com.github.damontecres.wholphin.data.model.JellyfinUser
@@ -347,7 +348,7 @@ fun NavDrawer(
                     ProfileIcon(
                         user = user,
                         imageUrl = userImageUrl,
-                        serverName = server.name ?: server.url,
+                        serverName = server.name ?: NitroPlayConfig.APP_NAME,
                         drawerOpen = isOpen,
                         interactionSource = interactionSource,
                         onClick = {

@@ -533,7 +533,7 @@
     <string name="enter_url_api_key"><![CDATA[Introduce la URL y la clave API]]></string>
     <string name="api_key">Clave API</string>
     <string name="seerr_login">Iniciar sesión en el servidor Seerr</string>
-    <string name="seerr_jellyfin_user">Usuario de Jellyfin</string>
+    <string name="seerr_jellyfin_user">Usuario de NitroPlay</string>
     <string name="seerr_local_user">Usuario local</string>
     <string name="search_and_download_subtitles"><![CDATA[Buscar y descargar subtítulos]]></string>
     <string name="no_subtitles_found">No se encontraron subtítulos externos</string>
@@ -599,7 +599,7 @@
     <string name="remove_from_queue">Eliminar de la cola</string>
     <string name="separate_types">Separar por tipos</string>
     <string name="prefer_logos">Preferir logotipos para los títulos</string>
-    <string name="updated_toast">Wholphin se ha actualizado a la versión %s</string>
+    <string name="updated_toast">NitroPlay se ha actualizado a la versión %s</string>
     <string name="view_more">Ver más</string>
     <string name="discover_tv">Descubrir series</string>
     <string name="discover_movies">Descubrir películas</string>

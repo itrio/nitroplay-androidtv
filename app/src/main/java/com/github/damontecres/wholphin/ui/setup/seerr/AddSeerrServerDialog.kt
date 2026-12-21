@@ -226,16 +226,16 @@ fun ChooseSeerrLoginType(
             items =
                 listOf(
                     DialogItem(
-                        text = stringResource(R.string.api_key),
-                        onClick = { onChoose.invoke(SeerrAuthMethod.API_KEY) },
-                    ),
-                    DialogItem(
                         text = stringResource(R.string.seerr_jellyfin_user),
                         onClick = { onChoose.invoke(SeerrAuthMethod.JELLYFIN) },
                     ),
                     DialogItem(
                         text = stringResource(R.string.seerr_local_user),
                         onClick = { onChoose.invoke(SeerrAuthMethod.LOCAL) },
+                    ),
+                    DialogItem(
+                        text = stringResource(R.string.api_key),
+                        onClick = { onChoose.invoke(SeerrAuthMethod.API_KEY) },
                     ),
                 ),
         )

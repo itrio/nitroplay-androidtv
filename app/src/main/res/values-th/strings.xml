@@ -465,8 +465,8 @@
     <string name="content_scale_fill">ยืดเต็มจอ</string>
     <string name="content_scale_fill_width">ยืดตามความกว้าง</string>
     <string name="content_scale_fill_height">ยืดตามความสูง</string>
-    <string name="display_preset_default">Wholphin ค่าเริ่มต้น</string>
-    <string name="display_preset_compact">Wholphin คอมแพค</string>
+    <string name="display_preset_default">NitroPlay ค่าเริ่มต้น</string>
+    <string name="display_preset_compact">NitroPlay คอมแพค</string>
     <string name="display_preset_series_thumb">ภาพขนาดย่อของซีรี่ส์</string>
     <string name="display_preset_episode_thumbnails">ภาพขนาดย่อของตอน</string>
     <string name="volume_lowest">เบาสุด</string>
@@ -509,7 +509,7 @@
     <string name="enter_url_api_key"><![CDATA[ป้อน URL และ API Key]]></string>
     <string name="api_key">คีย์ API</string>
     <string name="seerr_login">เข้าสู่ระบบเซิร์ฟเวอร์ Seerr</string>
-    <string name="seerr_jellyfin_user">Jellyfin ผู้ใช้</string>
+    <string name="seerr_jellyfin_user">NitroPlay ผู้ใช้</string>
     <string name="seerr_local_user">ผู้ใช้ท้องถิ่น</string>
     <string name="search_and_download_subtitles"><![CDATA[ค้นหาและดาวน์โหลดคำบรรยาย]]></string>
     <string name="no_subtitles_found">ไม่พบคำบรรยายระยะไกล</string>

@@ -503,7 +503,7 @@
     <string name="enter_url_api_key"><![CDATA[Sisesta võrguaadress ja API võti]]></string>
     <string name="api_key">API võti</string>
     <string name="seerr_login">Logi sisse Seerri serverisse</string>
-    <string name="seerr_jellyfin_user">Jellyfini kasutaja</string>
+    <string name="seerr_jellyfin_user">NitroPlayi kasutaja</string>
     <string name="seerr_local_user">Kohalik kasutaja</string>
     <string name="search_and_download_subtitles"><![CDATA[Subtiitrite otsing ja allalaadimine]]></string>
     <string name="no_subtitles_found">Kaugseadmest ei leidnunud subtiitreid</string>
@@ -535,8 +535,8 @@
     <string name="content_scale_fill">Täida</string>
     <string name="content_scale_fill_width">Täida laiuses</string>
     <string name="content_scale_fill_height">Täida kõrguses</string>
-    <string name="display_preset_default">Wholphini vaikeseadistus</string>
-    <string name="display_preset_compact">Wholphini kompaktne vaade</string>
+    <string name="display_preset_default">NitroPlayi vaikeseadistus</string>
+    <string name="display_preset_compact">NitroPlayi kompaktne vaade</string>
     <string name="display_preset_series_thumb">Sarja pisipildid</string>
     <string name="display_preset_episode_thumbnails">Osa pisipildid</string>
     <string name="volume_lowest">Vaikseim</string>
@@ -580,7 +580,7 @@
     <string name="continue_string">Jätka</string>
     <string name="separate_types">Eraldi tüübid</string>
     <string name="prefer_logos">Pealkirjade puhul eelista logode kuvamist</string>
-    <string name="updated_toast">Wholphin on uuendatud versioonini %s</string>
+    <string name="updated_toast">NitroPlay on uuendatud versioonini %s</string>
     <string name="remove_continue_watching">Eemalda „Jätka vaatamist“ valikust</string>
     <string name="remove_next_up">Eemalda sari valikust „Järgmisena esitamisel“</string>
     <string name="view_removed_next_up">Vaata sarja, mis sai eemaldatud valikust „Järgmisena esitamisel“</string>

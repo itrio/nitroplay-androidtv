@@ -3,6 +3,7 @@ package com.github.damontecres.wholphin.ui.setup.seerr
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.damontecres.wholphin.NitroPlayConfig
 import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.api.seerr.infrastructure.ClientException
 import com.github.damontecres.wholphin.data.ServerRepository
@@ -40,21 +41,12 @@ class SwitchSeerrViewModel
         val state: StateFlow<SwitchSeerrState> = _state
 
         init {
-            if (serverRepository.serverPluginInstalled.value) {
-                viewModelScope.launchIO {
-                    try {
-                        serverPluginApi.fetchSeerrSettings()?.serverUrl?.let { serverUrl ->
-                            _state.update { it.copy(initialUrl = serverUrl) }
-                        }
-                    } catch (ex: Exception) {
-                        Timber.e(ex, "Error fetching seerr settings")
-                    } finally {
-                        _state.update { it.copy(loading = LoadingState.Success) }
-                    }
-                }
-            } else {
-                // Nothing to check so set success
-                _state.update { it.copy(loading = LoadingState.Success) }
+            // Static NitroPlay Seerr URL is pre-configured
+            _state.update {
+                it.copy(
+                    loading = LoadingState.Success,
+                    initialUrl = NitroPlayConfig.STATIC_SEERR_URL,
+                )
             }
         }
 
@@ -66,9 +58,10 @@ class SwitchSeerrViewModel
         ) {
             viewModelScope.launchIO {
                 _state.update { it.copy(serverConnectionStatus = LoadingState.Loading) }
+                val targetUrl = NitroPlayConfig.STATIC_SEERR_URL
                 val urls =
                     try {
-                        createUrls(url)
+                        listOf(targetUrl.toHttpUrl())
                     } catch (ex: IllegalArgumentException) {
                         showToast(context, "Invalid URL")
                         _state.update {
@@ -175,7 +168,7 @@ class SwitchSeerrViewModel
 data class SwitchSeerrState(
     val loading: LoadingState = LoadingState.Pending,
     val serverConnectionStatus: LoadingState = LoadingState.Pending,
-    val initialUrl: String? = null,
+    val initialUrl: String = NitroPlayConfig.STATIC_SEERR_URL,
 )
 
 fun createUrls(url: String): List<HttpUrl> {

@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.lifecycleScope
 import com.github.damontecres.wholphin.BuildConfig
+import com.github.damontecres.wholphin.NitroPlayConfig
 import com.github.damontecres.wholphin.data.SeerrServerDao
 import com.github.damontecres.wholphin.data.ServerRepository
 import com.github.damontecres.wholphin.data.model.JellyfinUser
@@ -101,14 +102,22 @@ class UserSwitchListener
                                 }
                             }
                             Timber.v("Checking for existing configured seerr server")
+                            val existingConnection = seerrServerRepository.connection.value.connection
+                            if (existingConnection is SeerrConnectionStatus.Success &&
+                                existingConnection.current.user.jellyfinUserRowId == user.rowId
+                            ) {
+                                Timber.d("Seerr already connected for current user")
+                                return@launchIO
+                            }
                             // Either no server plugin seerr or there was an issue with it
                             seerrServerDao
                                 .getUsersByJellyfinUser(user.rowId)
                                 .lastOrNull()
                                 ?.let { seerrUser ->
-                                    val server =
+                                    val savedServer =
                                         seerrServerDao.getServer(seerrUser.serverId)?.server
-                                    if (server != null) {
+                                    if (savedServer != null) {
+                                        val server = savedServer.copy(url = NitroPlayConfig.STATIC_SEERR_URL)
                                         Timber.i("Found a seerr user & server")
                                         try {
                                             seerrApi.update(server.url, seerrUser.credential)

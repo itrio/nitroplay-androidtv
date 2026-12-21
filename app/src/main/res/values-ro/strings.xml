@@ -293,7 +293,7 @@
     <string name="screensaver_settings">Setări economizor de ecran</string>
     <string name="skip_automatically">Sări automat</string>
     <string name="skip_ask">Cere să sari peste</string>
-    <string name="seerr_jellyfin_user">Utilizator Jellyfin</string>
+    <string name="seerr_jellyfin_user">Utilizator NitroPlay</string>
     <string name="seerr_local_user">Utilizator local</string>
     <string name="search_and_download_subtitles">Caută &amp; descarcă subtitrări</string>
     <string name="composer">Compozitor</string>

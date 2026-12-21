@@ -480,8 +480,8 @@
     <string name="content_scale_fill">Doldur</string>
     <string name="content_scale_fill_width">Genişliği Doldur</string>
     <string name="content_scale_fill_height">Yüksekliği Doldur</string>
-    <string name="display_preset_default">Wholphin Varsayılan</string>
-    <string name="display_preset_compact">Wholphin Kompakt</string>
+    <string name="display_preset_default">NitroPlay Varsayılan</string>
+    <string name="display_preset_compact">NitroPlay Kompakt</string>
     <string name="display_preset_series_thumb">Dizi Küçük Resimleri</string>
     <string name="display_preset_episode_thumbnails">Bölüm Küçük Resimleri</string>
     <string name="volume_lowest">En Düşük</string>
@@ -524,7 +524,7 @@
     <string name="enter_url_api_key"><![CDATA[URL ve API Anahtarını Girin]]></string>
     <string name="api_key">API Anahtarı</string>
     <string name="seerr_login">Seerr sunucusuna giriş yap</string>
-    <string name="seerr_jellyfin_user">Jellyfin kullanıcısı</string>
+    <string name="seerr_jellyfin_user">NitroPlay kullanıcısı</string>
     <string name="seerr_local_user">Yerel kullanıcı</string>
     <string name="search_and_download_subtitles"><![CDATA[Altyazı ara ve indir]]></string>
     <string name="no_subtitles_found">Uzak altyazı bulunamadı</string>
@@ -589,7 +589,7 @@
     <string name="continue_string">Devam et</string>
     <string name="separate_types">Farklı türler</string>
     <string name="prefer_logos">Başlık yerine logo göster</string>
-    <string name="updated_toast">Wholphin %s sürümüne güncellendi</string>
+    <string name="updated_toast">NitroPlay %s sürümüne güncellendi</string>
     <string name="view_more">Daha fazla göster</string>
     <string name="discover_tv">Dizileri Keşfet</string>
     <string name="discover_movies">Filmleri Keşfet</string>

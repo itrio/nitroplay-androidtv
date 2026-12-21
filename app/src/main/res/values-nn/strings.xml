@@ -478,8 +478,8 @@
     <string name="content_scale_fill">Fyll</string>
     <string name="content_scale_fill_width">Fyll breidde</string>
     <string name="content_scale_fill_height">Fyll høgde</string>
-    <string name="display_preset_default">Wholphin-standard</string>
-    <string name="display_preset_compact">Wholphin-kompakt</string>
+    <string name="display_preset_default">NitroPlay-standard</string>
+    <string name="display_preset_compact">NitroPlay-kompakt</string>
     <string name="display_preset_series_thumb">Miniatyrbilete for seriar</string>
     <string name="display_preset_episode_thumbnails">Miniatyrbilete for episodar</string>
     <string name="volume_lowest">Lågast</string>
@@ -522,7 +522,7 @@
     <string name="enter_url_api_key">Skriv inn URL og API-nøkkel</string>
     <string name="api_key">API-nøkkel</string>
     <string name="seerr_login">Logg inn på Seerr-tenar</string>
-    <string name="seerr_jellyfin_user">Jellyfin-brukar</string>
+    <string name="seerr_jellyfin_user">NitroPlay-brukar</string>
     <string name="seerr_local_user">Lokal brukar</string>
     <string name="search_and_download_subtitles">Søk og last ned undertekstar</string>
     <string name="no_subtitles_found">Fann ingen eksterne undertekstar</string>

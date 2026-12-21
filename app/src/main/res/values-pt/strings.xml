@@ -507,8 +507,8 @@
     <string name="content_scale_fill">Preencher</string>
     <string name="content_scale_fill_width">Preencher largura</string>
     <string name="content_scale_fill_height">Preencher altura</string>
-    <string name="display_preset_default">Padrão do Wholphin</string>
-    <string name="display_preset_compact">Wholphin Compacto</string>
+    <string name="display_preset_default">Padrão do NitroPlay</string>
+    <string name="display_preset_compact">NitroPlay Compacto</string>
     <string name="display_preset_series_thumb">Imagens em miniatura da série</string>
     <string name="display_preset_episode_thumbnails">Imagens em miniatura do episódio</string>
     <string name="volume_lowest">Mínimo</string>
@@ -551,7 +551,7 @@
     <string name="enter_url_api_key"><![CDATA[Inserir URL e Chave API]]></string>
     <string name="api_key">Chave API</string>
     <string name="seerr_login">Iniciar sessão no servidor Seerr</string>
-    <string name="seerr_jellyfin_user">Utilizador Jellyfin</string>
+    <string name="seerr_jellyfin_user">Utilizador NitroPlay</string>
     <string name="seerr_local_user">Utilizador local</string>
     <string name="search_and_download_subtitles"><![CDATA[Procurar e transferir legendas]]></string>
     <string name="no_subtitles_found">Não foram encontradas legendas remotas</string>
@@ -599,7 +599,7 @@
     <string name="continue_string">Continuar</string>
     <string name="separate_types">Separar por tipos</string>
     <string name="prefer_logos">Prefiro mostrar logótipos nos títulos</string>
-    <string name="updated_toast">Wholphin foi atualizado para %s</string>
+    <string name="updated_toast">NitroPlay foi atualizado para %s</string>
     <string name="remove_continue_watching">Remover de «Continuar a ver»</string>
     <string name="remove_next_up">Remover série do «Continuar a ver»</string>
     <string name="view_removed_next_up">Ver séries removidas do «Continuar a ver»</string>
@@ -781,4 +781,7 @@
     <string name="home_settings_source_web">Utilizador do cliente web</string>
     <string name="managed_by_server">Gerido pelo servidor</string>
     <string name="error">Erro</string>
+    <string name="connecting_to_server">A ligar ao NitroPlay…</string>
+    <string name="server_connection_error">Não foi possível ligar ao NitroPlay</string>
+    <string name="seerr_server_fixed">Pedidos NitroPlay (%1$s)</string>
 </resources>

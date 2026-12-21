@@ -482,8 +482,8 @@
     <string name="prefer_mpv">優先使用 MPV</string>
     <string name="player_backend_options_subtitles_prefer_mpv">僅 HDR 使用 ExoPlayer 播放</string>
     <string name="favorite_items_title">我的最愛的 %s</string>
-    <string name="display_preset_default">Wholphin 預設樣式</string>
-    <string name="display_preset_compact">Wholphin 緊湊樣式</string>
+    <string name="display_preset_default">NitroPlay 預設樣式</string>
+    <string name="display_preset_compact">NitroPlay 緊湊樣式</string>
     <string name="display_preset_series_thumb">劇集縮圖樣式</string>
     <string name="display_preset_episode_thumbnails">單集縮圖樣式</string>
     <string name="aspect_ratios_poster">海報 (2:3)</string>
@@ -497,7 +497,7 @@
     <string name="enter_url_api_key"><![CDATA[輸入 URL 及 API 金鑰]]></string>
     <string name="api_key">API 金鑰</string>
     <string name="seerr_login">登入 Seerr 伺服器</string>
-    <string name="seerr_jellyfin_user">Jellyfin 帳號</string>
+    <string name="seerr_jellyfin_user">NitroPlay 帳號</string>
     <string name="seerr_local_user">Seerr 帳號</string>
     <string name="search_and_download_subtitles"><![CDATA[搜尋和下載字幕]]></string>
     <string name="no_subtitles_found">未找到遠端字幕</string>
@@ -561,7 +561,7 @@
     <string name="instant_mix">即時混播</string>
     <string name="separate_types">依類型分開顯示</string>
     <string name="prefer_logos">優先顯示圖像標題</string>
-    <string name="updated_toast">Wholphin 已更新至 %s</string>
+    <string name="updated_toast">NitroPlay 已更新至 %s</string>
     <string name="view_more">查看更多</string>
     <string name="discover_tv">探索電視劇</string>
     <string name="discover_movies">探索電影</string>

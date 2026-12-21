@@ -1,5 +1,7 @@
 package com.github.damontecres.wholphin.services
 
+import com.github.damontecres.wholphin.BuildConfig
+import com.github.damontecres.wholphin.NitroPlayConfig
 import com.github.damontecres.wholphin.api.seerr.SeerrApiClient
 import com.github.damontecres.wholphin.api.seerr.model.AuthJellyfinPostRequest
 import com.github.damontecres.wholphin.api.seerr.model.AuthLocalPostRequest
@@ -7,6 +9,7 @@ import com.github.damontecres.wholphin.api.seerr.model.PublicSettings
 import com.github.damontecres.wholphin.api.seerr.model.User
 import com.github.damontecres.wholphin.data.SeerrServerDao
 import com.github.damontecres.wholphin.data.ServerRepository
+import com.github.damontecres.wholphin.data.model.JellyfinUser
 import com.github.damontecres.wholphin.data.model.SeerrAuthMethod
 import com.github.damontecres.wholphin.data.model.SeerrPermission
 import com.github.damontecres.wholphin.data.model.SeerrPluginLogin
@@ -14,16 +17,21 @@ import com.github.damontecres.wholphin.data.model.SeerrPluginSettings
 import com.github.damontecres.wholphin.data.model.SeerrServer
 import com.github.damontecres.wholphin.data.model.SeerrUser
 import com.github.damontecres.wholphin.data.model.hasPermission
+import com.github.damontecres.wholphin.services.hilt.IoCoroutineScope
 import com.github.damontecres.wholphin.services.hilt.StandardOkHttpClient
 import com.github.damontecres.wholphin.ui.isNotNullOrBlank
 import com.github.damontecres.wholphin.ui.setup.seerr.createSeerrApiUrl
 import com.github.damontecres.wholphin.util.LoadingState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import org.jellyfin.sdk.model.api.ImageType
 import timber.log.Timber
@@ -42,7 +50,9 @@ class SeerrServerRepository
         private val seerrServerDao: SeerrServerDao,
         private val serverRepository: ServerRepository,
         @param:StandardOkHttpClient private val okHttpClient: OkHttpClient,
+        @param:IoCoroutineScope private val ioScope: CoroutineScope,
     ) {
+        private val autoLoginMutex = Mutex()
         private val _connection = MutableStateFlow<SeerrState>(SeerrState())
         val connection: StateFlow<SeerrState> = _connection
 
@@ -119,14 +129,14 @@ class SeerrServerRepository
             url: String,
             apiKey: String,
         ) {
-            var server = seerrServerDao.getServer(url)
+            val targetUrl = NitroPlayConfig.STATIC_SEERR_URL
+            var server = seerrServerDao.getServer(targetUrl)
             if (server == null) {
-                seerrServerDao.addServer(SeerrServer(url = url))
-                server = seerrServerDao.getServer(url)
+                seerrServerDao.addServer(SeerrServer(url = targetUrl))
+                server = seerrServerDao.getServer(targetUrl)
             }
             server?.server?.let { server ->
                 serverRepository.currentUser?.let { jellyfinUser ->
-                    // TODO test api key
                     val user =
                         SeerrUser(
                             jellyfinUserRowId = jellyfinUser.rowId,
@@ -151,14 +161,14 @@ class SeerrServerRepository
             username: String,
             password: String,
         ) {
-            var server = seerrServerDao.getServer(url)
+            val targetUrl = NitroPlayConfig.STATIC_SEERR_URL
+            var server = seerrServerDao.getServer(targetUrl)
             if (server == null) {
-                seerrServerDao.addServer(SeerrServer(url = url))
-                server = seerrServerDao.getServer(url)
+                seerrServerDao.addServer(SeerrServer(url = targetUrl))
+                server = seerrServerDao.getServer(targetUrl)
             }
             server?.server?.let { server ->
                 serverRepository.currentUser?.let { jellyfinUser ->
-                    // TODO Need to update server early so that cookies are saved
                     seerrApi.update(server.url, null)
                     val userConfig = seerrLogin(seerrApi.api, authMethod, username, password)
 
@@ -173,6 +183,65 @@ class SeerrServerRepository
                         )
                     seerrServerDao.addUser(user)
                     set(server, user, userConfig)
+                }
+            }
+        }
+
+        /**
+         * Automatically authenticates the user against the static NitroPlay Seerr server using
+         * their Jellyfin credentials in the background without blocking app login.
+         */
+        fun autoLoginWithJellyfin(
+            jellyfinUser: JellyfinUser,
+            username: String,
+            password: String,
+        ) {
+            if (!BuildConfig.DISCOVER_ENABLED || username.isBlank()) return
+            ioScope.launch {
+                autoLoginMutex.withLock {
+                    try {
+                        val targetUrl = NitroPlayConfig.STATIC_SEERR_URL
+                        Timber.d("Attempting automatic Seerr login at %s for %s", targetUrl, username)
+                        testConnection(
+                            authMethod = SeerrAuthMethod.JELLYFIN,
+                            url = targetUrl,
+                            username = username,
+                            passwordOrApiKey = password,
+                        )
+                        var server = seerrServerDao.getServer(targetUrl)
+                        if (server == null) {
+                            seerrServerDao.addServer(SeerrServer(url = targetUrl))
+                            server = seerrServerDao.getServer(targetUrl)
+                        }
+                        server?.server?.let { seerrServer ->
+                            val seerrUser =
+                                SeerrUser(
+                                    jellyfinUserRowId = jellyfinUser.rowId,
+                                    serverId = seerrServer.id,
+                                    authMethod = SeerrAuthMethod.JELLYFIN,
+                                    username = username,
+                                    password = password,
+                                    credential = null,
+                                )
+                            seerrServerDao.addUser(seerrUser)
+                            if (serverRepository.currentUser?.id == jellyfinUser.id) {
+                                seerrApi.update(seerrServer.url, null)
+                                val userConfig =
+                                    seerrLogin(
+                                        seerrApi.api,
+                                        SeerrAuthMethod.JELLYFIN,
+                                        username,
+                                        password,
+                                    )
+                                set(seerrServer, seerrUser, userConfig)
+                                Timber.i("Automatic Seerr login succeeded for %s", username)
+                            }
+                        }
+                    } catch (ex: CancellationException) {
+                        throw ex
+                    } catch (ex: Exception) {
+                        Timber.w(ex, "Automatic Seerr login failed for %s (non-fatal)", username)
+                    }
                 }
             }
         }

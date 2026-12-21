@@ -498,8 +498,8 @@
     <string name="content_scale_fill">Preencher</string>
     <string name="content_scale_fill_width">Preencher largura</string>
     <string name="content_scale_fill_height">Preencher altura</string>
-    <string name="display_preset_default">Padrão do Wholphin</string>
-    <string name="display_preset_compact">Wholphin Compacto</string>
+    <string name="display_preset_default">Padrão do NitroPlay</string>
+    <string name="display_preset_compact">NitroPlay Compacto</string>
     <string name="display_preset_series_thumb">Prévia das imagens das séries</string>
     <string name="display_preset_episode_thumbnails">Prévias das imagens do episódio</string>
     <string name="volume_lowest">Mais baixo</string>
@@ -541,7 +541,7 @@
     <string name="backdrop_style_image">Apenas imagem</string>
     <string name="api_key">Chave de API</string>
     <string name="seerr_login">Autenticar no servidor Seerr</string>
-    <string name="seerr_jellyfin_user">Usuário Jellyfin</string>
+    <string name="seerr_jellyfin_user">Usuário NitroPlay</string>
     <string name="seerr_local_user">Usuário local</string>
     <string name="no_subtitles_found">Nenhuma legenda remota encontrada</string>
     <string name="series_continueing">Presente</string>
@@ -605,7 +605,7 @@
     <string name="select_all">Selecionar todos</string>
     <string name="separate_types">Tipos separados</string>
     <string name="prefer_logos">Preferir a exibição de logos para títulos</string>
-    <string name="updated_toast">Wholphin atualizado para %s</string>
+    <string name="updated_toast">NitroPlay atualizado para %s</string>
     <string name="remove_continue_watching">Remover de continuar assistindo</string>
     <string name="remove_next_up">Remover série de a seguir</string>
     <string name="view_removed_next_up">Ver séries removidas de a seguir</string>
@@ -717,4 +717,7 @@
     <string name="programs">Programas de TV</string>
     <string name="recordings">Gravações</string>
     <string name="folders_title">Pastas</string>
+    <string name="connecting_to_server">Conectando ao NitroPlay…</string>
+    <string name="server_connection_error">Não foi possível conectar ao NitroPlay</string>
+    <string name="seerr_server_fixed">Pedidos NitroPlay (%1$s)</string>
 </resources>

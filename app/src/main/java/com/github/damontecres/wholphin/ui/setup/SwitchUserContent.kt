@@ -1,6 +1,7 @@
 package com.github.damontecres.wholphin.ui.setup
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,8 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -36,10 +39,10 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.github.damontecres.wholphin.NitroPlayConfig
 import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.model.JellyfinServer
 import com.github.damontecres.wholphin.data.model.JellyfinUser
-import com.github.damontecres.wholphin.services.SetupDestination
 import com.github.damontecres.wholphin.ui.components.BasicDialog
 import com.github.damontecres.wholphin.ui.components.CircularProgress
 import com.github.damontecres.wholphin.ui.components.EditTextBox
@@ -120,7 +123,50 @@ fun SwitchUserContent(
 
     when (val st = state.loading) {
         is LoadingState.Error -> {
-            ErrorMessage(st, modifier)
+            Box(
+                modifier = modifier,
+                contentAlignment = Alignment.Center,
+            ) {
+                val retryFocusRequester = remember { FocusRequester() }
+                LaunchedEffect(Unit) {
+                    retryFocusRequester.tryRequestFocus()
+                }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(0.6f)
+                            .padding(24.dp),
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.app_logo),
+                        contentDescription = stringResource(R.string.app_name),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.height(72.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.server_connection_error),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
+                    val detail = st.message ?: st.exception?.localizedMessage
+                    if (!detail.isNullOrBlank()) {
+                        Text(
+                            text = detail,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    TextButton(
+                        stringRes = R.string.retry,
+                        onClick = { viewModel.init() },
+                        modifier = Modifier.focusRequester(retryFocusRequester),
+                    )
+                }
+            }
         }
 
         LoadingState.Loading,
@@ -144,16 +190,17 @@ fun SwitchUserContent(
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        Image(
+                            painter = painterResource(R.drawable.app_logo),
+                            contentDescription = stringResource(R.string.app_name),
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.height(64.dp),
+                        )
                         Text(
                             text = stringResource(R.string.select_user),
                             style = MaterialTheme.typography.displaySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = server.name ?: server.url,
-                            style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -175,11 +222,7 @@ fun SwitchUserContent(
                         onRemoveUser = { user ->
                             viewModel.removeUser(user)
                         },
-                        onSwitchServer = {
-                            viewModel.setupNavigationManager.navigateTo(
-                                SetupDestination.ServerList,
-                            )
-                        },
+                        onSwitchServer = null,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -244,7 +287,7 @@ fun SwitchUserContent(
                         }
                     } else if (state.quickConnectStatus != null) {
                         Text(
-                            text = "Use Quick Connect on your device to authenticate to ${server.name ?: server.url}",
+                            text = "Use Quick Connect on your device to authenticate to ${server.name ?: NitroPlayConfig.APP_NAME}",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
@@ -287,7 +330,7 @@ fun SwitchUserContent(
                         }
                     }
                     Text(
-                        text = "Enter username/password to login to ${server.name ?: server.url}",
+                        text = "Enter username/password to login to ${server.name ?: NitroPlayConfig.APP_NAME}",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,

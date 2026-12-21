@@ -538,8 +538,8 @@
     <string name="content_scale_fill">Fyld</string>
     <string name="content_scale_fill_width">Fyld bredde</string>
     <string name="content_scale_fill_height">Fyld højde</string>
-    <string name="display_preset_default">Wholphin-standard</string>
-    <string name="display_preset_compact">Wholphin kompakt</string>
+    <string name="display_preset_default">NitroPlay-standard</string>
+    <string name="display_preset_compact">NitroPlay kompakt</string>
     <string name="display_preset_series_thumb">Seriens miniaturebilleder</string>
     <string name="display_preset_episode_thumbnails">Episode-miniaturebilleder</string>
     <string name="volume_lowest">Laveste</string>
@@ -617,7 +617,7 @@
     <string name="backdrop_style_dynamic">Billede med dynamisk farve</string>
     <string name="backdrop_style_image">Kun billede</string>
     <string name="seerr_login">Log ind på Seerr-serveren</string>
-    <string name="seerr_jellyfin_user">Jellyfin-bruger</string>
+    <string name="seerr_jellyfin_user">NitroPlay-bruger</string>
     <string name="seerr_local_user">Lokal bruger</string>
     <string name="people_title">Personer</string>
     <string name="samples_title">Smagsprøver</string>
@@ -637,7 +637,7 @@
     <string name="select_all">Vælg alle</string>
     <string name="separate_types">Adskil typer</string>
     <string name="prefer_logos">Foretræk logoer som titler</string>
-    <string name="updated_toast">Wholphin er opdateret til %s</string>
+    <string name="updated_toast">NitroPlay er opdateret til %s</string>
     <string name="remove_continue_watching">Fjern fra Fortsæt med at se</string>
     <string name="remove_next_up">Fjern serien fra Næste</string>
     <string name="view_removed_next_up">Vis serier fjernet fra Næste</string>

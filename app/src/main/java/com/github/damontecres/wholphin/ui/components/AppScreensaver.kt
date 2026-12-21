@@ -143,7 +143,7 @@ fun AppScreensaverContent(
 
             is ScreensaverItem.Error -> {
                 ScreensaverPlaceholder(
-                    text = "Error connecting to Jellyfin server",
+                    text = "Error connecting to NitroPlay server",
                     duration = duration,
                     modifier = Modifier.fillMaxSize(),
                 )

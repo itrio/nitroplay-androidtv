@@ -605,8 +605,8 @@
     <string name="content_scale_fill">Растянуть</string>
     <string name="content_scale_fill_width">По ширине</string>
     <string name="content_scale_fill_height">По высоте</string>
-    <string name="display_preset_default">Wholphin по умолчанию</string>
-    <string name="display_preset_compact">Wholphin компактный</string>
+    <string name="display_preset_default">NitroPlay по умолчанию</string>
+    <string name="display_preset_compact">NitroPlay компактный</string>
     <string name="display_preset_series_thumb">Миниатюры сериалов</string>
     <string name="display_preset_episode_thumbnails">Миниатюры эпизодов</string>
     <string name="volume_lowest">Самая низкая</string>
@@ -645,7 +645,7 @@
     <string name="enter_url_api_key"><![CDATA[Введите URL и API-ключ]]></string>
     <string name="api_key">API-ключ</string>
     <string name="seerr_login">Вход на сервер Seerr</string>
-    <string name="seerr_jellyfin_user">Пользователь Jellyfin</string>
+    <string name="seerr_jellyfin_user">Пользователь NitroPlay</string>
     <string name="seerr_local_user">Локальный пользователь</string>
     <string name="search_and_download_subtitles"><![CDATA[Поиск и загрузка субтитров]]></string>
     <string name="no_subtitles_found">Субтитры для загрузки не найдены</string>
@@ -683,7 +683,7 @@
     <string name="continue_string">Продолжить</string>
     <string name="separate_types">Разделять по типам</string>
     <string name="prefer_logos">Показывать логотипы вместо текстовых названий</string>
-    <string name="updated_toast">Wholphin обновлён до версии %s</string>
+    <string name="updated_toast">NitroPlay обновлён до версии %s</string>
     <string name="remove_continue_watching">Убрать из «Продолжить просмотр»</string>
     <string name="remove_next_up">Убрать сериал из «Далее»</string>
     <string name="view_removed_next_up">Показать сериалы, убранные из «Далее»</string>

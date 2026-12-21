@@ -295,7 +295,7 @@ class ServerRepository
         }
 
         suspend fun switchServerOrUser() {
-            mostRecentServerProvider.clear()
+            mostRecentServerProvider.clearUser()
         }
 
         suspend fun updateUserAuth(

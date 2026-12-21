@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name" translatable="false">Wholphin</string>
-    <string name="app_name_long" translatable="false">Wholphin</string>
+    <string name="app_name" translatable="false">NitroPlay</string>
+    <string name="app_name_long" translatable="false">NitroPlay</string>
 
     <string name="about">About</string>
     <string name="active_recordings">Active Recordings</string>
@@ -608,8 +608,8 @@
     <string name="content_scale_fill">Fill</string>
     <string name="content_scale_fill_width">Fill width</string>
     <string name="content_scale_fill_height">Fill height</string>
-    <string name="display_preset_default">Wholphin Default</string>
-    <string name="display_preset_compact">Wholphin Compact</string>
+    <string name="display_preset_default">NitroPlay Default</string>
+    <string name="display_preset_compact">NitroPlay Compact</string>
     <string name="display_preset_series_thumb">Series Thumb images</string>
     <string name="display_preset_episode_thumbnails">Episode Thumbnail images</string>
 
@@ -765,7 +765,7 @@
     <string name="enter_url_api_key"><![CDATA[Enter URL & API Key]]></string>
     <string name="api_key">API Key</string>
     <string name="seerr_login">Login to Seerr server</string>
-    <string name="seerr_jellyfin_user">Jellyfin user</string>
+    <string name="seerr_jellyfin_user">NitroPlay user</string>
     <string name="seerr_local_user">Local user</string>
     <string name="search_and_download_subtitles"><![CDATA[Search & download subtitles]]></string>
     <string name="no_subtitles_found">No remote subtitles were found</string>
@@ -834,7 +834,7 @@
     <string name="select_all">Select all</string>
     <string name="separate_types">Separate types</string>
     <string name="prefer_logos">Prefer showing logos for titles</string>
-    <string name="updated_toast">Wholphin updated to %s</string>
+    <string name="updated_toast">NitroPlay updated to %s</string>
     <string name="remove_continue_watching">Remove from continue watching</string>
     <string name="remove_next_up">Remove series from next up</string>
     <string name="view_removed_next_up">View series removed from next up</string>
@@ -1058,4 +1058,7 @@
     </plurals>
     <string name="direct_play">Direct</string>
     <string name="direct_stream">Direct Stream</string>
+    <string name="connecting_to_server">Connecting to NitroPlay…</string>
+    <string name="server_connection_error">Unable to connect to NitroPlay</string>
+    <string name="seerr_server_fixed">NitroPlay Requests (%1$s)</string>
 </resources>

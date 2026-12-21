@@ -531,7 +531,7 @@ fun PreferencesContent(
                                                 }
 
                                                 SeerrConnectionStatus.NotConfigured -> {
-                                                    stringResource(R.string.add_server)
+                                                    stringResource(R.string.seerr_login)
                                                 }
 
                                                 is SeerrConnectionStatus.Success -> {
