@@ -113,6 +113,29 @@ data class NpPendingWatchPrompt(
     val posterUrl: String? = null,
     val jellyfinItemId: String? = null,
     val finishedAtUtc: String = "",
+    val sessionId: String? = null,
+    val location: String? = null,
+    val companionsSummary: String? = null,
+)
+
+@Serializable
+data class NpActiveWatchRoom(
+    val deviceId: String = "",
+    val deviceName: String? = null,
+    val locationLabel: String = "",
+    val isCustomLocation: Boolean = false,
+    val isActive: Boolean = false,
+    val companionUserIds: List<String> = emptyList(),
+    val companions: List<NpUserSummary> = emptyList(),
+)
+
+@Serializable
+data class NpUpdateWatchRoomRequest(
+    val deviceId: String? = null,
+    val deviceName: String? = null,
+    val clientName: String? = null,
+    val customLocationName: String? = null,
+    val companionUserIds: List<String> = emptyList(),
 )
 
 @Serializable

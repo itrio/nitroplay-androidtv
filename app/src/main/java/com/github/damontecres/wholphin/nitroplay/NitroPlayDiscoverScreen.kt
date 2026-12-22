@@ -60,6 +60,7 @@ fun NitroPlayDiscoverScreen(
     var selectedMedia by remember { mutableStateOf<NpMediaSummary?>(null) }
     var logMediaTarget by remember { mutableStateOf<NpMediaSummary?>(null) }
     var rateSessionTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var showWatchRoomDialog by remember { mutableStateOf(false) }
 
     val tabTitles =
         listOf(
@@ -95,6 +96,22 @@ fun NitroPlayDiscoverScreen(
                 }
             }
             Spacer(modifier = Modifier.weight(1f))
+            Button(
+                onClick = { showWatchRoomDialog = true },
+                colors =
+                    ButtonDefaults.colors(
+                        containerColor = if (state.watchRoom?.isActive == true) AccentGreen else AccentSky,
+                        contentColor = Color(0xFF0B1B36),
+                    ),
+            ) {
+                val roomLabel =
+                    if (state.watchRoom?.isActive == true) {
+                        "👥 Juntos (+${state.watchRoom?.companions?.size ?: 0})"
+                    } else {
+                        "👥 Sessão Coletiva"
+                    }
+                Text(roomLabel, fontWeight = FontWeight.Bold)
+            }
             OutlinedButton(onClick = { viewModel.refreshAll() }) {
                 Text("Atualizar")
             }
@@ -290,6 +307,20 @@ fun NitroPlayDiscoverScreen(
                     rateSessionTarget = null
                 }
             },
+        )
+    }
+
+    if (showWatchRoomDialog) {
+        NitroPlayWatchRoomDialog(
+            room = state.watchRoom,
+            friends = state.friends,
+            onSkipSolo = { loc ->
+                viewModel.updateWatchRoom(emptyList(), loc) { showWatchRoomDialog = false }
+            },
+            onConfirmGroup = { ids, loc ->
+                viewModel.updateWatchRoom(ids, loc) { showWatchRoomDialog = false }
+            },
+            onDismiss = { showWatchRoomDialog = false },
         )
     }
 }

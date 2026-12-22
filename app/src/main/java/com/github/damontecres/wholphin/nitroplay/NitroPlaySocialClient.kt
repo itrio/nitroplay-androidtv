@@ -10,6 +10,8 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.jellyfin.sdk.model.ClientInfo
+import org.jellyfin.sdk.model.DeviceInfo
 import timber.log.Timber
 import java.net.URLEncoder
 import java.util.UUID
@@ -22,6 +24,8 @@ class NitroPlaySocialClient
     constructor(
         @param:AuthOkHttpClient private val okHttpClient: OkHttpClient,
         private val serverRepository: ServerRepository,
+        private val deviceInfo: DeviceInfo,
+        private val clientInfo: ClientInfo,
     ) {
         private val json =
             Json {
@@ -218,4 +222,26 @@ class NitroPlaySocialClient
                     json.decodeFromString<NpWatchlistToggleResult>(body).inWatchlist
                 }
             }
+
+        suspend fun getWatchRoom(): NpActiveWatchRoom {
+            val dId = URLEncoder.encode(deviceInfo.id, "UTF-8")
+            val dName = URLEncoder.encode(deviceInfo.name, "UTF-8")
+            val cName = URLEncoder.encode(clientInfo.name, "UTF-8")
+            return get("/NitroPlay/WatchRoom?deviceId=$dId&deviceName=$dName&clientName=$cName")
+        }
+
+        suspend fun setWatchRoom(
+            companionUserIds: List<String>,
+            customLocationName: String? = null,
+        ): NpActiveWatchRoom =
+            putJson(
+                "/NitroPlay/WatchRoom",
+                NpUpdateWatchRoomRequest(
+                    deviceId = deviceInfo.id,
+                    deviceName = deviceInfo.name,
+                    clientName = clientInfo.name,
+                    customLocationName = customLocationName,
+                    companionUserIds = companionUserIds,
+                ),
+            )
     }

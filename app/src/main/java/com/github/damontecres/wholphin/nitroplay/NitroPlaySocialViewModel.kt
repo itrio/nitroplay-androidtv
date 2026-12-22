@@ -29,6 +29,7 @@ data class NitroPlayHubUiState(
     val diary: List<NpWatchSession> = emptyList(),
     val notifications: NpNotificationListResponse = NpNotificationListResponse(),
     val friends: List<NpUserSummary> = emptyList(),
+    val watchRoom: NpActiveWatchRoom? = null,
 )
 
 @HiltViewModel
@@ -55,6 +56,7 @@ class NitroPlaySocialViewModel
                     val feed = client.getFeed()
                     val diary = client.getDiary()
                     val notifications = client.getNotifications()
+                    val watchRoom = try { client.getWatchRoom() } catch (_: Exception) { null }
                     val currentId = client.currentUserId()?.replace("-", "")?.lowercase()
                     val friends =
                         client.getUsers().filter {
@@ -69,6 +71,7 @@ class NitroPlaySocialViewModel
                             diary = diary,
                             notifications = notifications,
                             friends = friends,
+                            watchRoom = watchRoom,
                         )
                     }
                 } catch (ex: Exception) {
@@ -238,6 +241,30 @@ class NitroPlaySocialViewModel
             viewModelScope.launchDefault {
                 client.markAllNotificationsRead()
                 refreshAll()
+            }
+        }
+
+        fun updateWatchRoom(
+            companionIds: List<String>,
+            customLocation: String?,
+            onDone: () -> Unit = {},
+        ) {
+            viewModelScope.launchDefault {
+                try {
+                    val updated = client.setWatchRoom(companionIds, customLocation)
+                    _uiState.update { it.copy(watchRoom = updated) }
+                    showToast(
+                        context,
+                        if (updated.isActive) {
+                            "Sessão Coletiva ativa com ${updated.companions.joinToString(", ") { it.name }}!"
+                        } else {
+                            "Sessão Coletiva encerrada (assistindo sozinho)."
+                        },
+                    )
+                    onDone()
+                } catch (ex: Exception) {
+                    showToast(context, "Erro ao atualizar Sessão Coletiva")
+                }
             }
         }
 
