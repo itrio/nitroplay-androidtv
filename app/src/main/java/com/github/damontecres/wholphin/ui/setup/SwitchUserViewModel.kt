@@ -182,7 +182,6 @@ class SwitchUserViewModel
                     )
                     val current =
                         serverRepository.changeUser(server.url, authenticationResult, existingUser)
-                    seerrServerRepository.autoLoginWithJellyfin(current.user, username, password)
                     setupNavigationManager.navigateTo(SetupDestination.AppContent(current))
                 } catch (ex: Exception) {
                     Timber.e(ex, "Error logging in user")

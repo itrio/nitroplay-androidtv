@@ -1065,7 +1065,7 @@ sealed interface AppPreference<Pref, T> {
         val ImageDiskCacheSize =
             AppSliderPreference<AppPreferences>(
                 title = R.string.image_cache_size,
-                defaultValue = 200,
+                defaultValue = 400,
                 min = 25,
                 max = 1_000,
                 interval = 25,

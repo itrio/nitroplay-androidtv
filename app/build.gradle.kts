@@ -99,6 +99,31 @@ configure<ApplicationExtension> {
                 enableV3Signing = true
                 enableV4Signing = true
             }
+        } else {
+            val localPropertiesFile = project.rootProject.file("local.properties")
+            if (localPropertiesFile.exists()) {
+                val props = Properties()
+                localPropertiesFile.inputStream().use { props.load(it) }
+                val storePath = props["release.store.file"]?.toString()
+                val alias = props["release.key.alias"]?.toString()
+                val storePass = props["release.store.password"]?.toString()
+                val keyPass = props["release.key.password"]?.toString()
+                if (!storePath.isNullOrBlank() && !alias.isNullOrBlank() && !storePass.isNullOrBlank() && !keyPass.isNullOrBlank()) {
+                    val resolvedStore = file(storePath)
+                    if (resolvedStore.exists()) {
+                        create("localRelease") {
+                            storeFile = resolvedStore
+                            storePassword = storePass
+                            keyAlias = alias
+                            keyPassword = keyPass
+                            enableV1Signing = true
+                            enableV2Signing = true
+                            enableV3Signing = true
+                            enableV4Signing = true
+                        }
+                    }
+                }
+            }
         }
     }
 

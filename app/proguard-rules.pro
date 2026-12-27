@@ -25,3 +25,13 @@
 
 # Keep external/native functions
 -keep class com.suyashbelekar.exoplayerhdrutils.libdovi.LibDovi { *; }
+
+# Keep NitroPlay Social kotlinx.serialization models and generated serializers under R8
+-keepattributes *Annotation*, InnerClasses
+-keep,includedescriptorclasses class com.github.damontecres.wholphin.nitroplay.**$$serializer { *; }
+-keepclassmembers class com.github.damontecres.wholphin.nitroplay.** {
+    *** Companion;
+}
+-keepclasseswithmembers class com.github.damontecres.wholphin.nitroplay.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}

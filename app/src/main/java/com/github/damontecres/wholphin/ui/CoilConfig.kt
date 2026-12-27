@@ -77,7 +77,7 @@ fun CoilConfig(
             .Builder(ctx)
             .apply {
                 if (enableCache) {
-                    memoryCache(MemoryCache.Builder().maxSizePercent(ctx).build())
+                    memoryCache(MemoryCache.Builder().maxSizePercent(ctx, 0.25).build())
                     diskCache(
                         DiskCache
                             .Builder()

@@ -104,7 +104,7 @@ fun ApplicationContent(
             },
         )
         NitroPlayPostPlaybackHost(
-            destination = navigationManager.backStack.lastOrNull(),
+            navigationManager = navigationManager,
         )
     }
 }
