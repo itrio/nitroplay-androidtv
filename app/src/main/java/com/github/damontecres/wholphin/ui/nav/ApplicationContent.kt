@@ -16,6 +16,7 @@ import androidx.tv.material3.DrawerValue
 import androidx.tv.material3.rememberDrawerState
 import com.github.damontecres.wholphin.data.model.JellyfinServer
 import com.github.damontecres.wholphin.data.model.JellyfinUser
+import com.github.damontecres.wholphin.nitroplay.NitroPlayPostPlaybackHost
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.services.BackdropService
 import com.github.damontecres.wholphin.services.NavigationManager
@@ -101,6 +102,9 @@ fun ApplicationContent(
                     }
                 }
             },
+        )
+        NitroPlayPostPlaybackHost(
+            destination = navigationManager.backStack.lastOrNull(),
         )
     }
 }

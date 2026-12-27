@@ -720,4 +720,11 @@
     <string name="connecting_to_server">Conectando ao NitroPlay…</string>
     <string name="server_connection_error">Não foi possível conectar ao NitroPlay</string>
     <string name="seerr_server_fixed">Pedidos NitroPlay (%1$s)</string>
+    <string name="watch_room_nav_title">Assistindo juntos</string>
+    <string name="watch_room_ask_on_startup">Perguntar com quem está assistindo</string>
+    <string name="watch_room_ask_on_startup_on">Perguntar uma vez ao abrir a NitroPlay</string>
+    <string name="watch_room_ask_on_startup_off">Não perguntar automaticamente (use o menu lateral)</string>
+    <string name="watch_room_manage">Quem está assistindo agora</string>
+    <string name="watch_room_watching_with">Com %1$s</string>
+    <string name="watch_room_watching_alone">Assistindo sozinho</string>
 </resources>

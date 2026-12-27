@@ -15,6 +15,7 @@ import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.WholphinApplication
 import com.github.damontecres.wholphin.data.ServerRepository
 import com.github.damontecres.wholphin.data.model.JellyfinUser
+import com.github.damontecres.wholphin.nitroplay.NitroPlaySessionManager
 import com.github.damontecres.wholphin.preferences.AppPreferences
 import com.github.damontecres.wholphin.preferences.resetSubtitles
 import com.github.damontecres.wholphin.preferences.updateSubtitlePreferences
@@ -61,6 +62,7 @@ class PreferencesViewModel
         private val updateChecker: UpdateChecker,
         private val serverReportService: ServerReportService,
         private val deviceProfileService: DeviceProfileService,
+        val nitroPlaySessionManager: NitroPlaySessionManager,
     ) : ViewModel() {
         val currentUser =
             serverRepository.currentUserFlow.stateIn(

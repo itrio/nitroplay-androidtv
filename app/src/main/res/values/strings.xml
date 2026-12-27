@@ -1061,4 +1061,11 @@
     <string name="connecting_to_server">Connecting to NitroPlay…</string>
     <string name="server_connection_error">Unable to connect to NitroPlay</string>
     <string name="seerr_server_fixed">NitroPlay Requests (%1$s)</string>
+    <string name="watch_room_nav_title">Watching together</string>
+    <string name="watch_room_ask_on_startup">Ask who is watching at startup</string>
+    <string name="watch_room_ask_on_startup_on">Ask once when opening NitroPlay</string>
+    <string name="watch_room_ask_on_startup_off">Do not ask automatically (use the sidebar option)</string>
+    <string name="watch_room_manage">Who is watching</string>
+    <string name="watch_room_watching_with">Watching with %1$s</string>
+    <string name="watch_room_watching_alone">Watching alone</string>
 </resources>

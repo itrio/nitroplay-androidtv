@@ -1,13 +1,13 @@
 package com.github.damontecres.wholphin.nitroplay
 
 import android.content.Context
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -17,17 +17,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.github.damontecres.wholphin.data.model.BaseItem
+import com.github.damontecres.wholphin.ui.components.TextButton
 import com.github.damontecres.wholphin.ui.launchDefault
 import com.github.damontecres.wholphin.ui.showToast
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,7 +38,6 @@ import javax.inject.Inject
 
 data class ItemSocialUiState(
     val detail: NpCatalogDetail? = null,
-    val friends: List<NpUserSummary> = emptyList(),
 )
 
 @HiltViewModel
@@ -49,6 +46,7 @@ class NitroPlayItemSocialViewModel
     constructor(
         @param:ApplicationContext private val context: Context,
         private val client: NitroPlaySocialClient,
+        private val sessionManager: NitroPlaySessionManager,
     ) : ViewModel() {
         private val _state = MutableStateFlow(ItemSocialUiState())
         val state: StateFlow<ItemSocialUiState> = _state
@@ -56,47 +54,35 @@ class NitroPlayItemSocialViewModel
         fun loadForItem(itemId: UUID) {
             viewModelScope.launchDefault {
                 val detail = client.getLibraryItemSocial(itemId)
-                val currentId = client.currentUserId()?.replace("-", "")?.lowercase()
-                val friends =
-                    try {
-                        client.getUsers().filter { it.id.replace("-", "").lowercase() != currentId }
-                    } catch (ex: Exception) {
-                        emptyList()
-                    }
-                _state.update { ItemSocialUiState(detail = detail, friends = friends) }
+                _state.update { ItemSocialUiState(detail = detail) }
             }
         }
 
-        fun logWatch(
+        fun rateItem(
             itemId: UUID,
             detail: NpCatalogDetail,
-            companions: List<String>,
-            location: String,
             rating: Double?,
         ) {
+            if (rating == null) return
             viewModelScope.launchDefault {
                 try {
+                    val activeCompanions = sessionManager.state.value.watchRoom?.companionUserIds.orEmpty()
+                    val autoLocation = sessionManager.state.value.watchRoom?.locationLabel
                     client.createSession(
                         NpCreateSessionRequest(
                             tmdbId = detail.media.tmdbId,
                             mediaType = detail.media.mediaType,
                             jellyfinItemId = itemId.toString(),
-                            location = location,
-                            companionUserIds = companions,
+                            location = autoLocation,
+                            companionUserIds = activeCompanions,
                             rating = rating,
+                            liked = rating >= 4.5,
                             fallbackTitle = detail.media.title,
                             fallbackPosterPath = detail.media.posterUrl,
                             fallbackReleaseYear = detail.media.releaseYear,
                         ),
                     )
-                    showToast(
-                        context,
-                        if (companions.isNotEmpty()) {
-                            "Registrado para ${companions.size + 1} pessoas!"
-                        } else {
-                            "Salvo no Diário NitroPlay!"
-                        },
-                    )
+                    showToast(context, "Avaliação salva (${rating.toString().removeSuffix(".0")}/5)")
                     loadForItem(itemId)
                 } catch (ex: Exception) {
                     showToast(context, "Erro ao salvar avaliação")
@@ -105,6 +91,9 @@ class NitroPlayItemSocialViewModel
         }
     }
 
+/**
+ * Discreet, native Wholphin-styled friends rating line + Rate action for MovieDetails.
+ */
 @Composable
 fun NitroPlayItemSocialRow(
     item: BaseItem,
@@ -112,7 +101,7 @@ fun NitroPlayItemSocialRow(
     viewModel: NitroPlayItemSocialViewModel = hiltViewModel(key = "np_social_${item.id}"),
 ) {
     val state by viewModel.state.collectAsState()
-    var showDialog by remember { mutableStateOf(false) }
+    var showRatingDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(item.id) {
         viewModel.loadForItem(item.id)
@@ -121,58 +110,56 @@ fun NitroPlayItemSocialRow(
     val detail = state.detail ?: return
 
     Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .background(Color(0xCC0B1B36), RoundedCornerShape(12.dp))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier,
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val ratingSummary =
-                detail.media.friendsAverageRating?.let {
-                    "⭐ Média dos amigos: $it/5 (${detail.media.friendsWatchedCount} assistiram)"
-                } ?: "🎬 NitroPlay Social — Seja o primeiro a avaliar!"
-            Text(
-                text = ratingSummary,
-                color = Color(0xFFFF9B26),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            if (detail.friendsRatings.isNotEmpty()) {
+        if (detail.media.friendsAverageRating != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Star,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
                 val names =
-                    detail.friendsRatings.take(5).joinToString(" · ") { fr ->
-                        fr.rating?.let { "${fr.user.name} (${it}★)" } ?: fr.user.name
+                    detail.friendsRatings.take(3).joinToString(", ") { fr ->
+                        fr.rating?.let { "${fr.user.name} ${it.toString().removeSuffix(".0")}" } ?: fr.user.name
+                    }
+                val summary =
+                    buildString {
+                        append("Amigos: ${detail.media.friendsAverageRating}/5")
+                        if (names.isNotBlank()) append(" ($names)")
                     }
                 Text(
-                    text = names,
-                    color = Color(0xFFC6DAEF),
-                    style = MaterialTheme.typography.bodySmall,
+                    text = summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
 
-        Button(
-            onClick = { showDialog = true },
-            colors =
-                ButtonDefaults.colors(
-                    containerColor = Color(0xFFFF9B26),
-                    contentColor = Color(0xFF0B1B36),
-                ),
-        ) {
-            Text("👥 Assistimos Juntos / Avaliar", fontWeight = FontWeight.Bold)
+        TextButton(onClick = { showRatingDialog = true }) {
+            Icon(
+                imageVector = Icons.Default.Star,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(text = detail.myLatestRating?.let { "Minha nota: ${it.toString().removeSuffix(".0")}/5" } ?: "Avaliar")
         }
     }
 
-    if (showDialog) {
+    if (showRatingDialog) {
         NitroPlayWatchSessionDialog(
             title = detail.media.title,
-            friends = state.friends,
-            onDismiss = { showDialog = false },
-            onConfirm = { companions, location, rating ->
-                showDialog = false
-                viewModel.logWatch(item.id, detail, companions, location, rating)
+            subtitle = "Avaliar no Diário NitroPlay",
+            initialRating = detail.myLatestRating ?: 4.0,
+            onDismiss = { showRatingDialog = false },
+            onConfirm = { rating ->
+                showRatingDialog = false
+                viewModel.rateItem(item.id, detail, rating)
             },
         )
     }

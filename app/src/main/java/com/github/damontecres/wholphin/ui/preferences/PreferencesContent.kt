@@ -128,6 +128,7 @@ fun PreferencesContent(
 
     var cacheUsage by remember { mutableStateOf(CacheUsage(0, 0, 0)) }
     val seerrConnection by viewModel.seerrConnection.collectAsState()
+    val watchRoomState by viewModel.nitroPlaySessionManager.state.collectAsState()
     var seerrDialogMode by remember { mutableStateOf<SeerrDialogMode>(SeerrDialogMode.None) }
     var showQuickConnectDialog by remember { mutableStateOf(false) }
     var showLocaleChoiceDialog by remember { mutableStateOf(false) }
@@ -495,6 +496,38 @@ fun PreferencesContent(
                                             }
                                         },
                                         modifier = focusModifier,
+                                    )
+                                }
+
+                                AppPreference.WatchRoomAskOnStartup -> {
+                                    SwitchPreference(
+                                        title = stringResource(pref.title),
+                                        value = watchRoomState.askOnSessionStart,
+                                        onClick = {
+                                            viewModel.nitroPlaySessionManager.setAskOnSessionStart(
+                                                !watchRoomState.askOnSessionStart,
+                                            )
+                                        },
+                                        summaryOn = stringResource(R.string.watch_room_ask_on_startup_on),
+                                        summaryOff = stringResource(R.string.watch_room_ask_on_startup_off),
+                                        modifier = focusModifier,
+                                        interactionSource = interactionSource,
+                                    )
+                                }
+
+                                AppPreference.WatchRoomManage -> {
+                                    ClickPreference(
+                                        title = stringResource(pref.title),
+                                        summary =
+                                            watchRoomState.activeCompanionsSummary?.let {
+                                                stringResource(R.string.watch_room_watching_with, it)
+                                            } ?: stringResource(R.string.watch_room_watching_alone),
+                                        onClick = {
+                                            viewModel.nitroPlaySessionManager.openWatchRoomManually()
+                                        },
+                                        modifier = focusModifier,
+                                        onLongClick = {},
+                                        interactionSource = interactionSource,
                                     )
                                 }
 

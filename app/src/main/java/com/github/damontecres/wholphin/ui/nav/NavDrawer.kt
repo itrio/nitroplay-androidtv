@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -68,7 +69,7 @@ import androidx.tv.material3.NavigationDrawerScope
 import androidx.tv.material3.ProvideTextStyle
 import androidx.tv.material3.Text
 import com.github.damontecres.wholphin.NitroPlayConfig
-import com.github.damontecres.wholphin.nitroplay.NitroPlayPostPlaybackHost
+import com.github.damontecres.wholphin.nitroplay.NitroPlaySessionManager
 import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.model.JellyfinServer
 import com.github.damontecres.wholphin.data.model.JellyfinUser
@@ -112,6 +113,7 @@ class NavDrawerViewModel
         val setupNavigationManager: SetupNavigationManager,
         val backdropService: BackdropService,
         private val musicService: MusicService,
+        val nitroPlaySessionManager: NitroPlaySessionManager,
     ) : ViewModel() {
         val serviceState = navDrawerService.state
 
@@ -303,6 +305,7 @@ fun NavDrawer(
     }
     val serviceState by viewModel.serviceState.collectAsState()
     val state by viewModel.state.collectAsState()
+    val watchRoomState by viewModel.nitroPlaySessionManager.state.collectAsState()
     val moreExpanded = state.moreExpanded
     // A negative index is a built-in page, >=0 is a library
     val selectedIndex = state.selectedIndex
@@ -522,22 +525,39 @@ fun NavDrawer(
                             }
                         }
                         item {
-                            val interactionSource = remember { MutableInteractionSource() }
-                            IconNavItem(
-                                text = stringResource(R.string.settings),
-                                icon = Icons.Default.Settings,
-                                selected = false,
-                                drawerOpen = isOpen,
-                                interactionSource = interactionSource,
-                                onClick = {
-                                    viewModel.navigationManager.navigateTo(
-                                        Destination.Settings(
-                                            PreferenceScreenOption.BASIC,
-                                        ),
-                                    )
-                                },
-                                modifier = Modifier,
-                            )
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(spacedBy),
+                            ) {
+                                val watchRoomInteractionSource = remember { MutableInteractionSource() }
+                                IconNavItem(
+                                    text = stringResource(R.string.watch_room_nav_title),
+                                    subtext = watchRoomState.activeCompanionsSummary,
+                                    icon = Icons.Default.Person,
+                                    selected = false,
+                                    drawerOpen = isOpen,
+                                    interactionSource = watchRoomInteractionSource,
+                                    onClick = {
+                                        viewModel.nitroPlaySessionManager.openWatchRoomManually()
+                                    },
+                                    modifier = Modifier,
+                                )
+                                val settingsInteractionSource = remember { MutableInteractionSource() }
+                                IconNavItem(
+                                    text = stringResource(R.string.settings),
+                                    icon = Icons.Default.Settings,
+                                    selected = false,
+                                    drawerOpen = isOpen,
+                                    interactionSource = settingsInteractionSource,
+                                    onClick = {
+                                        viewModel.navigationManager.navigateTo(
+                                            Destination.Settings(
+                                                PreferenceScreenOption.BASIC,
+                                            ),
+                                        )
+                                    },
+                                    modifier = Modifier,
+                                )
+                            }
                         }
                     }
                 }
@@ -562,7 +582,6 @@ fun NavDrawer(
             if (preferences.appPreferences.interfacePreferences.showClock) {
                 TimeDisplay()
             }
-            NitroPlayPostPlaybackHost(destination = destination)
         }
     }
 }

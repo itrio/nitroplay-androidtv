@@ -1138,6 +1138,20 @@ sealed interface AppPreference<Pref, T> {
                 setter = { prefs, _ -> prefs },
             )
 
+        val WatchRoomAskOnStartup =
+            AppClickablePreference<AppPreferences>(
+                title = R.string.watch_room_ask_on_startup,
+                getter = { },
+                setter = { prefs, _ -> prefs },
+            )
+
+        val WatchRoomManage =
+            AppClickablePreference<AppPreferences>(
+                title = R.string.watch_room_manage,
+                getter = { },
+                setter = { prefs, _ -> prefs },
+            )
+
         val QuickConnect =
             AppClickablePreference<AppPreferences>(
                 title = R.string.quick_connect,
@@ -1253,9 +1267,8 @@ val basicPreferences =
             title = R.string.more,
             preferences =
                 buildList {
-                    if (BuildConfig.DISCOVER_ENABLED) {
-                        add(AppPreference.SeerrIntegration)
-                    }
+                    add(AppPreference.WatchRoomAskOnStartup)
+                    add(AppPreference.WatchRoomManage)
                     add(AppPreference.AdvancedSettings)
                 },
         ),

@@ -21,15 +21,12 @@ data class NitroPlayHubUiState(
     val loading: Boolean = true,
     val error: String? = null,
     val discover: NpDiscoverHome = NpDiscoverHome(),
-    val searchQuery: String = "",
     val searchResults: List<NpMediaSummary>? = null,
     val searching: Boolean = false,
     val requests: List<NpMediaRequest> = emptyList(),
     val feed: List<NpActivityFeedItem> = emptyList(),
     val diary: List<NpWatchSession> = emptyList(),
     val notifications: NpNotificationListResponse = NpNotificationListResponse(),
-    val friends: List<NpUserSummary> = emptyList(),
-    val watchRoom: NpActiveWatchRoom? = null,
 )
 
 @HiltViewModel
@@ -38,6 +35,7 @@ class NitroPlaySocialViewModel
     constructor(
         @param:ApplicationContext private val context: Context,
         val client: NitroPlaySocialClient,
+        val sessionManager: NitroPlaySessionManager,
         val navigationManager: NavigationManager,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(NitroPlayHubUiState())
@@ -56,12 +54,6 @@ class NitroPlaySocialViewModel
                     val feed = client.getFeed()
                     val diary = client.getDiary()
                     val notifications = client.getNotifications()
-                    val watchRoom = try { client.getWatchRoom() } catch (_: Exception) { null }
-                    val currentId = client.currentUserId()?.replace("-", "")?.lowercase()
-                    val friends =
-                        client.getUsers().filter {
-                            it.id.replace("-", "").lowercase() != currentId
-                        }
                     _uiState.update {
                         it.copy(
                             loading = false,
@@ -70,33 +62,24 @@ class NitroPlaySocialViewModel
                             feed = feed,
                             diary = diary,
                             notifications = notifications,
-                            friends = friends,
-                            watchRoom = watchRoom,
                         )
                     }
                 } catch (ex: Exception) {
-                    Timber.e(ex, "Error loading NitroPlay Social Hub")
+                    Timber.e(ex, "Error loading NitroPlay Discover & Social")
                     _uiState.update {
                         it.copy(
                             loading = false,
-                            error = ex.localizedMessage ?: "Erro ao conectar com NitroPlay Social",
+                            error = ex.localizedMessage ?: "Erro ao conectar com o servidor",
                         )
                     }
                 }
             }
         }
 
-        fun updateSearchQuery(query: String) {
-            _uiState.update { it.copy(searchQuery = query) }
-            if (query.isBlank()) {
-                _uiState.update { it.copy(searchResults = null, searching = false) }
-            }
-        }
-
-        fun runSearch() {
-            val q = _uiState.value.searchQuery.trim()
+        fun runSearch(query: String) {
+            val q = query.trim()
             if (q.isBlank()) {
-                _uiState.update { it.copy(searchResults = null) }
+                _uiState.update { it.copy(searchResults = null, searching = false) }
                 return
             }
             viewModelScope.launchDefault {
@@ -132,11 +115,11 @@ class NitroPlaySocialViewModel
                         val updated = client.toggleRequestVote(media.activeRequest.id)
                         showToast(
                             context,
-                            if (updated.hasMyVote) "+1 voto em ${media.title}!" else "Voto removido de ${media.title}",
+                            if (updated.hasMyVote) "Voto registrado em ${media.title}" else "Voto removido de ${media.title}",
                         )
                     } else {
                         client.createOrVoteRequest(media.tmdbId, media.mediaType)
-                        showToast(context, "Pedido enviado: ${media.title}!")
+                        showToast(context, "Pedido enviado: ${media.title}")
                     }
                     refreshAll()
                 } catch (ex: Exception) {
@@ -152,7 +135,7 @@ class NitroPlaySocialViewModel
                     val updated = client.toggleRequestVote(request.id)
                     showToast(
                         context,
-                        if (updated.hasMyVote) "+1 voto registrado!" else "Voto removido",
+                        if (updated.hasMyVote) "Voto registrado" else "Voto removido",
                     )
                     refreshAll()
                 } catch (ex: Exception) {
@@ -167,7 +150,7 @@ class NitroPlaySocialViewModel
                     val added = client.toggleWatchlist(media.mediaType, media.tmdbId)
                     showToast(
                         context,
-                        if (added) "Salvo em Quero Ver!" else "Removido de Quero Ver",
+                        if (added) "Adicionado em Quero Ver" else "Removido de Quero Ver",
                     )
                 } catch (ex: Exception) {
                     showToast(context, "Erro ao atualizar Quero Ver")
@@ -175,47 +158,33 @@ class NitroPlaySocialViewModel
             }
         }
 
-        fun saveWatchSession(
-            tmdbId: Int,
-            mediaType: String,
-            title: String,
-            posterUrl: String?,
-            releaseYear: Int?,
-            jellyfinItemId: String?,
-            companionIds: List<String>,
-            location: String?,
+        fun rateMedia(
+            media: NpMediaSummary,
             rating: Double?,
-            dismissPromptId: String? = null,
-            onDone: () -> Unit = {},
         ) {
+            if (rating == null) return
             viewModelScope.launchDefault {
                 try {
+                    val activeRoom = sessionManager.state.value.watchRoom
                     client.createSession(
                         NpCreateSessionRequest(
-                            tmdbId = tmdbId,
-                            mediaType = mediaType,
-                            jellyfinItemId = jellyfinItemId,
-                            location = location,
-                            companionUserIds = companionIds,
+                            tmdbId = media.tmdbId,
+                            mediaType = media.mediaType,
+                            jellyfinItemId = media.jellyfinItemId,
+                            location = activeRoom?.locationLabel,
+                            companionUserIds = activeRoom?.companionUserIds.orEmpty(),
                             rating = rating,
-                            dismissPromptId = dismissPromptId,
-                            fallbackTitle = title,
-                            fallbackPosterPath = posterUrl,
-                            fallbackReleaseYear = releaseYear,
+                            liked = rating >= 4.5,
+                            fallbackTitle = media.title,
+                            fallbackPosterPath = media.posterUrl,
+                            fallbackReleaseYear = media.releaseYear,
                         ),
                     )
-                    val msg =
-                        if (companionIds.isNotEmpty()) {
-                            "Registrado para ${companionIds.size + 1} pessoas! Amigos notificados."
-                        } else {
-                            "Salvo no seu Diário NitroPlay!"
-                        }
-                    showToast(context, msg)
+                    showToast(context, "Avaliação salva no diário")
                     refreshAll()
-                    onDone()
                 } catch (ex: Exception) {
-                    Timber.e(ex, "Error saving watch session")
-                    showToast(context, "Erro ao registrar sessão")
+                    Timber.e(ex, "Error saving watch rating")
+                    showToast(context, "Erro ao salvar avaliação")
                 }
             }
         }
@@ -227,8 +196,8 @@ class NitroPlaySocialViewModel
         ) {
             viewModelScope.launchDefault {
                 try {
-                    client.rateSession(sessionId, NpRateSessionRequest(rating = rating))
-                    showToast(context, "Avaliação salva!")
+                    client.rateSession(sessionId, NpRateSessionRequest(rating = rating, liked = (rating ?: 0.0) >= 4.5))
+                    showToast(context, "Avaliação salva")
                     refreshAll()
                     onDone()
                 } catch (ex: Exception) {
@@ -241,30 +210,6 @@ class NitroPlaySocialViewModel
             viewModelScope.launchDefault {
                 client.markAllNotificationsRead()
                 refreshAll()
-            }
-        }
-
-        fun updateWatchRoom(
-            companionIds: List<String>,
-            customLocation: String?,
-            onDone: () -> Unit = {},
-        ) {
-            viewModelScope.launchDefault {
-                try {
-                    val updated = client.setWatchRoom(companionIds, customLocation)
-                    _uiState.update { it.copy(watchRoom = updated) }
-                    showToast(
-                        context,
-                        if (updated.isActive) {
-                            "Sessão Coletiva ativa com ${updated.companions.joinToString(", ") { it.name }}!"
-                        } else {
-                            "Sessão Coletiva encerrada (assistindo sozinho)."
-                        },
-                    )
-                    onDone()
-                } catch (ex: Exception) {
-                    showToast(context, "Erro ao atualizar Sessão Coletiva")
-                }
             }
         }
 

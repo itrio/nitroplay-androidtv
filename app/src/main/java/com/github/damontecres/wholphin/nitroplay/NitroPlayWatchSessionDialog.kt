@@ -1,21 +1,19 @@
 package com.github.damontecres.wholphin.nitroplay
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,186 +21,124 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
+import androidx.tv.material3.surfaceColorAtElevation
+import com.github.damontecres.wholphin.ui.components.Button
+import com.github.damontecres.wholphin.ui.components.TextButton
 
-private val NpNavyBg = Color(0xFF0B1B36)
-private val NpOrange = Color(0xFFFF9B26)
-private val NpSky = Color(0xFF3C99D4)
-private val NpGreen = Color(0xFF2EE58D)
-
-private val QuickLocations = listOf("Em casa", "Sala", "Cinema", "Quarto", "Casa de amigo")
 private val RatingSteps = listOf(1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0)
 
+/**
+ * Native Wholphin-styled star rating dialog (zero manual location/date forms).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NitroPlayWatchSessionDialog(
     title: String,
     subtitle: String? = null,
-    friends: List<NpUserSummary>,
-    rateOnlyMode: Boolean = false,
     initialRating: Double? = 4.0,
     onDismiss: () -> Unit,
-    onConfirm: (companionIds: List<String>, location: String, rating: Double?) -> Unit,
+    onConfirm: (rating: Double?) -> Unit,
 ) {
-    var selectedFriends by remember { mutableStateOf(setOf<String>()) }
-    var selectedLocation by remember { mutableStateOf("Em casa") }
     var selectedRating by remember { mutableStateOf(initialRating) }
 
     Dialog(onDismissRequest = onDismiss) {
-        Box(
+        val elevation = 3.dp
+        val containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(elevation)
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .background(NpNavyBg, RoundedCornerShape(16.dp))
-                    .border(2.dp, NpOrange.copy(alpha = 0.75f), RoundedCornerShape(16.dp))
+                    .shadow(elevation = elevation, shape = RoundedCornerShape(28.dp))
+                    .graphicsLayer {
+                        clip = true
+                        shape = RoundedCornerShape(28.dp)
+                    }.drawBehind { drawRect(color = containerColor) }
                     .padding(24.dp),
         ) {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Text(
+                text =
+                    selectedRating?.let {
+                        "Nota selecionada: ${it.toString().removeSuffix(".0")}/5"
+                    } ?: "Selecione uma nota",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = if (rateOnlyMode) "⭐ Avaliar sessão compartilhada" else "🎬 Assistimos Juntos / Avaliar",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = NpOrange,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                )
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFA8C6E8),
-                    )
-                }
-
-                if (!rateOnlyMode && friends.isNotEmpty()) {
-                    Text(
-                        text = "Quem assistiu com você? (vai para o diário deles + notificação)",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color(0xFF8FD3FF),
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        friends.forEach { friend ->
-                            val isSelected = friend.id in selectedFriends
-                            Button(
-                                onClick = {
-                                    selectedFriends =
-                                        if (isSelected) {
-                                            selectedFriends - friend.id
-                                        } else {
-                                            selectedFriends + friend.id
-                                        }
-                                },
-                                colors =
-                                    ButtonDefaults.colors(
-                                        containerColor = if (isSelected) NpOrange else Color(0xFF173059),
-                                        contentColor = if (isSelected) NpNavyBg else Color.White,
-                                    ),
-                            ) {
-                                Text(text = if (isSelected) "✓ ${friend.name}" else friend.name)
-                            }
-                        }
-                    }
-                }
-
-                if (!rateOnlyMode) {
-                    Text(
-                        text = "Onde assistiram?",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color(0xFF8FD3FF),
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        QuickLocations.forEach { loc ->
-                            val isSelected = selectedLocation == loc
-                            Button(
-                                onClick = { selectedLocation = loc },
-                                colors =
-                                    ButtonDefaults.colors(
-                                        containerColor = if (isSelected) NpSky else Color(0xFF173059),
-                                        contentColor = if (isSelected) NpNavyBg else Color.White,
-                                    ),
-                            ) {
-                                Text(text = loc)
-                            }
-                        }
-                    }
-                }
-
-                Text(
-                    text = "Sua nota: ${selectedRating?.let { "${it} ★" } ?: "Sem nota"}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = NpOrange,
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    RatingSteps.forEach { score ->
-                        val active = selectedRating == score
-                        Button(
-                            onClick = { selectedRating = if (active) null else score },
-                            colors =
-                                ButtonDefaults.colors(
-                                    containerColor = if (active) NpOrange else Color(0xFF173059),
-                                    contentColor = if (active) NpNavyBg else Color.White,
-                                ),
-                        ) {
-                            Text(text = "${score.toString().removeSuffix(".0")}★")
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedButton(onClick = onDismiss) {
-                        Text("Cancelar")
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
+                RatingSteps.forEach { score ->
+                    val active = selectedRating == score
                     Button(
-                        onClick = {
-                            onConfirm(selectedFriends.toList(), selectedLocation, selectedRating)
-                        },
+                        onClick = { selectedRating = if (active) null else score },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         colors =
-                            ButtonDefaults.colors(
-                                containerColor = NpGreen,
-                                contentColor = NpNavyBg,
-                            ),
+                            if (active) {
+                                ClickableSurfaceDefaults.colors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    focusedContainerColor = MaterialTheme.colorScheme.onSurface,
+                                    focusedContentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                                )
+                            } else {
+                                ClickableSurfaceDefaults.colors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
+                                    contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                                    focusedContainerColor = MaterialTheme.colorScheme.onSurface,
+                                    focusedContentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                                )
+                            },
                     ) {
-                        Text(
-                            text =
-                                when {
-                                    rateOnlyMode -> "Salvar Nota"
-                                    selectedFriends.isNotEmpty() -> "Registrar para ${selectedFriends.size + 1}"
-                                    else -> "Salvar no Diário"
-                                },
-                            fontWeight = FontWeight.Bold,
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
                         )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(text = score.toString().removeSuffix(".0"))
                     }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onDismiss) {
+                    Text(text = "Pular")
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Button(
+                    onClick = { onConfirm(selectedRating) },
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                ) {
+                    Text(text = "Salvar avaliação")
                 }
             }
         }
