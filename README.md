@@ -5,7 +5,7 @@ Cliente oficial do **NitroPlay** para Android TV, baseado em um fork customizado
 ## Customizações NitroPlay
 
 - **Identidade visual completa NitroPlay**: nome do aplicativo (`NitroPlay`), `applicationId` dedicado (`com.nitroplay.tv`), ícones adaptativos/legados, banner Android TV e logo nas telas de conexão e seleção de perfil.
-- **Servidor estático**: conectado diretamente à instância NitroPlay (`https://nitroplay.c-lot.co`), sem opção de trocar, adicionar ou remover servidores.
+- **Servidor estático**: conectado diretamente à instância NitroPlay (`https://play.itrio.com.br`), sem opção de trocar, adicionar ou remover servidores.
 - **Integração automática com Seerr**: pré-configurado e fixado para `https://quero.itrio.com.br`, com autenticação automática usando as credenciais NitroPlay no login por usuário/senha e URL fixa no diálogo de configuração.
 - **Atualizações**: apontado para as releases deste repositório (`itrio/nitroplay-androidtv`).
 

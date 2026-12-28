@@ -1,6 +1,7 @@
 package com.github.damontecres.wholphin.data
 
 import android.content.Context
+import com.github.damontecres.wholphin.NitroPlayConfig
 import com.github.damontecres.wholphin.data.model.JellyfinServer
 import com.github.damontecres.wholphin.data.model.JellyfinUser
 import com.github.damontecres.wholphin.data.model.ServerUserConfig
@@ -88,6 +89,15 @@ class ServerRepository
             mostRecentServerProvider.clearUser()
         }
 
+        private suspend fun migrateLegacyServer(server: JellyfinServer): JellyfinServer {
+            val migratedUrl = NitroPlayConfig.migrateServerUrl(server.url)
+            if (migratedUrl == server.url) return server
+            Timber.i("Migrating NitroPlay server URL from %s to %s", server.url, migratedUrl)
+            val updated = server.copy(url = migratedUrl)
+            serverDao.addOrUpdateServer(updated)
+            return updated
+        }
+
         /**
          * Saves the server & user to the app database and updates the [ApiClient] to use this server & user
          */
@@ -96,19 +106,20 @@ class ServerRepository
             user: JellyfinUser,
         ): CurrentUser =
             withContext(ioDispatcher) {
-                if (server.id != user.serverId) {
+                val activeServer = migrateLegacyServer(server)
+                if (activeServer.id != user.serverId) {
                     throw IllegalStateException("User is not part of the server")
                 }
-                Timber.v("Changing user to ${user.name} on ${server.url}")
-                apiClient.update(baseUrl = server.url, accessToken = user.accessToken)
+                Timber.v("Changing user to ${user.name} on ${activeServer.url}")
+                apiClient.update(baseUrl = activeServer.url, accessToken = user.accessToken)
                 val userDto by apiClient.userApi.getCurrentUser()
                 val updatedServer =
                     try {
                         val sysInfo by apiClient.systemApi.getPublicSystemInfo()
-                        server.copy(name = sysInfo.serverName, version = sysInfo.version)
+                        activeServer.copy(name = sysInfo.serverName, version = sysInfo.version)
                     } catch (ex: Exception) {
                         Timber.w(ex, "Exception fetching public system info")
-                        server
+                        activeServer
                     }
                 var updatedUser =
                     user.copy(
@@ -140,9 +151,9 @@ class ServerRepository
                     }
 
                     is MostRecentServer.Server -> {
-                        val server = serverDao.getServer(recentServer.serverId)
+                        val server = serverDao.getServer(recentServer.serverId)?.server?.let { migrateLegacyServer(it) }
                         if (server != null) {
-                            RestoredSession.ServerOnly(server.server)
+                            RestoredSession.ServerOnly(server)
                         } else {
                             RestoredSession.None
                         }
@@ -177,7 +188,7 @@ class ServerRepository
                     is MostRecentServer.Server -> recentServer.serverId
                     is MostRecentServer.ServerAndUser -> recentServer.serverId
                 }
-            val server = serverId?.let { serverDao.getServer(serverId)?.server }
+            val server = serverId?.let { serverDao.getServer(serverId)?.server }?.let { migrateLegacyServer(it) }
             return if (server != null) {
                 RestoredSession.ServerOnly(server)
             } else {
