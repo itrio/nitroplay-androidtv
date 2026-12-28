@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
@@ -121,7 +122,8 @@ fun NitroPlayDiscoverScreen(
                     DiscoverRowsContent(
                         discover = state.discover,
                         resolveUrl = viewModel.client::resolveImageUrl,
-                        onClickMedia = { selectedMedia = it },
+                        onClickMedia = viewModel::openMediaDetail,
+                        onLongClickMedia = { selectedMedia = it },
                         modifier =
                             Modifier
                                 .fillMaxSize()
@@ -152,7 +154,8 @@ fun NitroPlayDiscoverScreen(
                         searching = state.searching,
                         resolveUrl = viewModel.client::resolveImageUrl,
                         onSearch = viewModel::runSearch,
-                        onClickMedia = { selectedMedia = it },
+                        onClickMedia = viewModel::openMediaDetail,
+                        onLongClickMedia = { selectedMedia = it },
                         modifier =
                             Modifier
                                 .fillMaxSize()
@@ -192,10 +195,19 @@ fun NitroPlayDiscoverScreen(
         }
     }
 
-    // Native Wholphin DialogPopup for clicking a Discover/Search poster
+    // Native Wholphin DialogPopup for long-clicking a Discover/Search poster
     selectedMedia?.let { media ->
         val actions =
             buildList {
+                add(
+                    DialogItem(
+                        text = "Ver detalhes",
+                        icon = Icons.Default.Info,
+                        dismissOnClick = true,
+                    ) {
+                        viewModel.openMediaDetail(media)
+                    },
+                )
                 if (media.isAvailableInLibrary && !media.jellyfinItemId.isNullOrBlank()) {
                     add(
                         DialogItem(
@@ -287,7 +299,7 @@ fun NitroPlayDiscoverScreen(
     }
 }
 
-private fun NpMediaSummary.toWholphinDiscoverItem(resolveUrl: (String?) -> String?): DiscoverItem {
+internal fun NpMediaSummary.toWholphinDiscoverItem(resolveUrl: (String?) -> String?): DiscoverItem {
     val availability =
         when {
             isAvailableInLibrary -> SeerrAvailability.AVAILABLE
@@ -323,6 +335,7 @@ private fun DiscoverRowsContent(
     discover: NpDiscoverHome,
     resolveUrl: (String?) -> String?,
     onClickMedia: (NpMediaSummary) -> Unit,
+    onLongClickMedia: (NpMediaSummary) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shelves =
@@ -331,6 +344,8 @@ private fun DiscoverRowsContent(
                 "Em alta na semana" to discover.trending,
                 "Filmes populares" to discover.popularMovies,
                 "Séries populares" to discover.popularSeries,
+                "Filmes mais bem avaliados" to discover.topRatedMovies,
+                "Séries mais bem avaliadas" to discover.topRatedSeries,
                 "Próximos lançamentos" to discover.upcomingMovies,
             ).filter { it.second.isNotEmpty() }
         }
@@ -370,7 +385,7 @@ private fun DiscoverRowsContent(
                         DiscoverItemCard(
                             item = discoverItem,
                             onClick = { onClickMedia(media) },
-                            onLongClick = { onClickMedia(media) },
+                            onLongClick = { onLongClickMedia(media) },
                         )
                     }
                 }
@@ -386,6 +401,7 @@ private fun DiscoverSearchContent(
     resolveUrl: (String?) -> String?,
     onSearch: (String) -> Unit,
     onClickMedia: (NpMediaSummary) -> Unit,
+    onLongClickMedia: (NpMediaSummary) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val queryState = rememberTextFieldState()
@@ -421,7 +437,7 @@ private fun DiscoverSearchContent(
 
         if (results == null) {
             Text(
-                text = "Digite o nome de um filme ou série para pedir ou avaliar.",
+                text = "Digite o nome de um filme ou série para descobrir, pedir ou avaliar.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -444,7 +460,7 @@ private fun DiscoverSearchContent(
                     DiscoverItemCard(
                         item = discoverItem,
                         onClick = { onClickMedia(media) },
-                        onLongClick = { onClickMedia(media) },
+                        onLongClick = { onLongClickMedia(media) },
                     )
                 }
             }

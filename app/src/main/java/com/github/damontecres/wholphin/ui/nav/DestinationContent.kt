@@ -8,6 +8,7 @@ import androidx.tv.material3.Text
 import com.github.damontecres.wholphin.data.filter.DefaultForGenresFilterOptions
 import com.github.damontecres.wholphin.data.filter.DefaultForStudiosFilterOptions
 import com.github.damontecres.wholphin.data.model.SeerrItemType
+import com.github.damontecres.wholphin.nitroplay.NitroPlayMediaDetailScreen
 import com.github.damontecres.wholphin.preferences.PlayerBackend
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.ui.components.ItemGrid
@@ -387,6 +388,14 @@ fun DestinationContent(
             LaunchedEffect(Unit) { onClearBackdrop.invoke() }
             DiscoverPage(
                 preferences = preferences,
+                modifier = modifier,
+            )
+        }
+
+        is Destination.NitroPlayMediaDetail -> {
+            NitroPlayMediaDetailScreen(
+                preferences = preferences,
+                destination = destination,
                 modifier = modifier,
             )
         }

@@ -108,6 +108,15 @@ class NitroPlaySocialViewModel
             }
         }
 
+        fun openMediaDetail(media: NpMediaSummary) {
+            navigationManager.navigateTo(
+                Destination.NitroPlayMediaDetail(
+                    mediaType = media.mediaType,
+                    tmdbId = media.tmdbId,
+                ),
+            )
+        }
+
         fun requestOrVote(media: NpMediaSummary) {
             viewModelScope.launchDefault {
                 try {

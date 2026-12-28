@@ -37,6 +37,35 @@ data class NpDiscoverHome(
     val popularMovies: List<NpMediaSummary> = emptyList(),
     val popularSeries: List<NpMediaSummary> = emptyList(),
     val upcomingMovies: List<NpMediaSummary> = emptyList(),
+    val topRatedMovies: List<NpMediaSummary> = emptyList(),
+    val topRatedSeries: List<NpMediaSummary> = emptyList(),
+)
+
+@Serializable
+data class NpMediaVideo(
+    val key: String = "",
+    val name: String = "",
+    val site: String = "YouTube",
+    val type: String = "Trailer",
+    val url: String = "",
+)
+
+@Serializable
+data class NpCastMember(
+    val id: Int = 0,
+    val name: String = "",
+    val character: String? = null,
+    val profileUrl: String? = null,
+)
+
+@Serializable
+data class NpSeasonSummary(
+    val seasonNumber: Int = 0,
+    val name: String = "",
+    val overview: String? = null,
+    val episodeCount: Int = 0,
+    val posterUrl: String? = null,
+    val airDate: String? = null,
 )
 
 @Serializable
@@ -95,6 +124,26 @@ data class NpFriendRatingSummary(
 data class NpCatalogDetail(
     val media: NpMediaSummary = NpMediaSummary(),
     val tagline: String? = null,
+    val status: String? = null,
+    val certification: String? = null,
+    val releaseDate: String? = null,
+    val originalLanguage: String? = null,
+    val budget: Long? = null,
+    val revenue: Long? = null,
+    val voteCount: Int? = null,
+    val imdbId: String? = null,
+    val numberOfSeasons: Int? = null,
+    val numberOfEpisodes: Int? = null,
+    val directors: List<String> = emptyList(),
+    val writers: List<String> = emptyList(),
+    val studios: List<String> = emptyList(),
+    val countries: List<String> = emptyList(),
+    val keywords: List<String> = emptyList(),
+    val cast: List<NpCastMember> = emptyList(),
+    val trailers: List<NpMediaVideo> = emptyList(),
+    val seasons: List<NpSeasonSummary> = emptyList(),
+    val recommendations: List<NpMediaSummary> = emptyList(),
+    val similar: List<NpMediaSummary> = emptyList(),
     val inMyWatchlist: Boolean = false,
     val myLatestRating: Double? = null,
     val myWatchCount: Int = 0,

@@ -129,6 +129,11 @@ class NitroPlaySocialClient
 
         suspend fun getDiscover(): NpDiscoverHome = get("/NitroPlay/Discover")
 
+        suspend fun getCatalogDetail(
+            mediaType: String,
+            tmdbId: Int,
+        ): NpCatalogDetail = get("/NitroPlay/Catalog/$mediaType/$tmdbId")
+
         suspend fun search(query: String): List<NpMediaSummary> {
             val encoded = URLEncoder.encode(query, "UTF-8")
             return get("/NitroPlay/Search?query=$encoded")
